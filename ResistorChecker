@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Resistor Scanner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #000a12;
+      color: #e6fbff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    /* Circular Modal Pop-Up */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 10, 18, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal-circle {
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      background: radial-gradient(circle at top, #042233, #000a12);
+      border: 2px solid #00f2ff;
+      box-shadow: 0 0 28px rgba(0, 242, 255, 0.35), inset 0 0 20px rgba(0, 242, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+    }
+
+    .modal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #00f2ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      color: #00f2ff;
+      font-size: 22px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #00f2ff;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-text {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #b8e8f0;
+      margin-bottom: 18px;
+    }
+
+    .btn-grant {
+      background: #00f2ff;
+      color: #000a12;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(0, 242, 255, 0.5);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-grant:active {
+      transform: scale(0.96);
+    }
+
+    .error-msg {
+      color: #ff6b6b;
+      font-size: 0.78rem;
+      margin-top: 10px;
+      min-height: 16px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      width: 100%;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      color: #00f2ff;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .header p {
+      font-size: 0.8rem;
+      color: #8ccad4;
+      margin-top: 4px;
+    }
+
+    /* Circular Scanner Viewport */
+    .scanner-ring {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid #00f2ff;
+      box-shadow: 0 0 25px rgba(0, 242, 255, 0.3);
+      background: #02121d;
+      margin: 12px 0;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Target Alignment Pill */
+    .reticle-pill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 190px;
+      height: 44px;
+      border: 2px dashed #00f2ff;
+      border-radius: 999px;
+      box-shadow: 0 0 0 999px rgba(0, 10, 18, 0.45);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+
+    .reticle-label {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 10, 18, 0.8);
+      border: 1px solid rgba(0, 242, 255, 0.5);
+      color: #00f2ff;
+      font-size: 0.72rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .pill-btn {
+      background: #042233;
+      color: #00f2ff;
+      border: 1px solid #00f2ff;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: #00f2ff;
+      color: #000a12;
+    }
+
+    /* Readout Panel */
+    .readout-card {
+      width: 100%;
+      max-width: 360px;
+      background: #031826;
+      border: 1px solid rgba(0, 242, 255, 0.4);
+      border-radius: 28px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .ohm-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #00f2ff;
+      margin-bottom: 4px;
+    }
+
+    .ohm-sub {
+      font-size: 0.82rem;
+      color: #9ed8e2;
+      margin-bottom: 14px;
+    }
+
+    .bands-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .band-chip {
+      flex: 1;
+      background: #000a12;
+      border: 1px solid rgba(0, 242, 255, 0.3);
+      border-radius: 999px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .band-title {
+      font-size: 0.65rem;
+      color: #7ab8c4;
+      text-transform: uppercase;
+    }
+
+    .band-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid #ffffff55;
+      background: #222;
+    }
+
+    .band-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #e6fbff;
+    }
+
+    /* Manual Band Override Selectors */
+    .manual-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    select {
+      flex: 1;
+      background: #000a12;
+      color: #00f2ff;
+      border: 1px solid rgba(0, 242, 255, 0.4);
+      border-radius: 999px;
+      padding: 6px 4px;
+      font-size: 0.72rem;
+      text-align: center;
+      outline: none;
+    }
+
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Camera Permission Pop-Up -->
+  <div id="permissionModal" class="modal-overlay">
+    <div class="modal-circle">
+      <div class="modal-icon">&#128247;</div>
+      <div class="modal-title">Camera Access Required</div>
+      <div class="modal-text">
+        Grant permission to use your rear camera so the scanner can read resistor color bands in real time.
+      </div>
+      <button id="grantBtn" class="btn-grant">Grant Access</button>
+      <div id="modalError" class="error-msg"></div>
+    </div>
+  </div>
+
+  <div class="header">
+    <h1>Resistor Scanner</h1>
+    <p>Place resistor on white paper inside the oval</p>
+  </div>
+
+  <div class="scanner-ring">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="reticle-pill"></div>
+    <div id="scanStatus" class="reticle-label">Waiting for camera...</div>
+  </div>
+
+  <div class="controls">
+    <button id="torchBtn" class="pill-btn">Flashlight: Off</button>
+    <button id="freezeBtn" class="pill-btn">Freeze Scan</button>
+    <button id="zoomBtn" class="pill-btn">Zoom: 1x</button>
+  </div>
+
+  <div class="readout-card">
+    <div id="ohmDisplay" class="ohm-value">-- &#8486;</div>
+    <div id="detailDisplay" class="ohm-sub">Align 4 bands left-to-right (tolerance on right)</div>
+
+    <div class="bands-row">
+      <div class="band-chip">
+        <span class="band-title">1st Digit</span>
+        <div id="swatch0" class="band-swatch"></div>
+        <span id="name0" class="band-name">?</span>
+      </div>
+      <div class="band-chip">
+        <span class="band-title">2nd Digit</span>
+        <div id="swatch1" class="band-swatch"></div>
+        <span id="name1" class="band-name">?</span>
+      </div>
+      <div class="band-chip">
+        <span class="band-title">Multiplier</span>
+        <div id="swatch2" class="band-swatch"></div>
+        <span id="name2" class="band-name">?</span>
+      </div>
+      <div class="band-chip">
+        <span class="band-title">Tolerance</span>
+        <div id="swatch3" class="band-swatch"></div>
+        <span id="name3" class="band-name">?</span>
+      </div>
+    </div>
+
+    <!-- Fine-tune dropdowns in case lighting skews a band -->
+    <div class="manual-row">
+      <select id="sel0" aria-label="1st Digit"></select>
+      <select id="sel1" aria-label="2nd Digit"></select>
+      <select id="sel2" aria-label="Multiplier"></select>
+      <select id="sel3" aria-label="Tolerance"></select>
+    </div>
+  </div>
+
+  <canvas id="procCanvas" width="200" height="40"></canvas>
+
+  <script>
+    const COLORS = [
+      { name: 'Black',  digit: 0, mult: 1,          tol: null,     hex: '#1a1a1a', h: 0,   s: 0,  l: 12 },
+      { name: 'Brown',  digit: 1, mult: 10,         tol: '±1%',    hex: '#6e3b1e', h: 22,  s: 55, l: 27 },
+      { name: 'Red',    digit: 2, mult: 100,        tol: '±2%',    hex: '#d62828', h: 0,   s: 78, l: 48 },
+      { name: 'Orange', digit: 3, mult: 1000,       tol: null,     hex: '#f77f00', h: 28,  s: 92, l: 52 },
+      { name: 'Yellow', digit: 4, mult: 10000,      tol: null,     hex: '#fcbf49', h: 48,  s: 90, l: 56 },
+      { name: 'Green',  digit: 5, mult: 100000,     tol: '±0.5%',  hex: '#2a9d8f', h: 135, s: 65, l: 38 },
+      { name: 'Blue',   digit: 6, mult: 1000000,    tol: '±0.25%', hex: '#1d63b8', h: 215, s: 75, l: 44 },
+      { name: 'Violet', digit: 7, mult: 10000000,   tol: '±0.1%',  hex: '#7b2cbf', h: 275, s: 65, l: 46 },
+      { name: 'Grey',   digit: 8, mult: 100000000,  tol: '±0.05%', hex: '#8d99ae', h: 210, s: 10, l: 55 },
+      { name: 'White',  digit: 9, mult: 1000000000, tol: null,     hex: '#f8f9fa', h: 0,   s: 0,  l: 92 },
+      { name: 'Gold',   digit: null, mult: 0.1,     tol: '±5%',    hex: '#d4af37', h: 44,  s: 65, l: 52 },
+      { name: 'Silver', digit: null, mult: 0.01,    tol: '±10%',   hex: '#c0c0c0', h: 0,   s: 0,  l: 75 }
+    ];
+
+    const permissionModal = document.getElementById('permissionModal');
+    const grantBtn = document.getElementById('grantBtn');
+    const modalError = document.getElementById('modalError');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('procCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const scanStatus = document.getElementById('scanStatus');
+    const torchBtn = document.getElementById('torchBtn');
+    const freezeBtn = document.getElementById('freezeBtn');
+    const zoomBtn = document.getElementById('zoomBtn');
+
+    const ohmDisplay = document.getElementById('ohmDisplay');
+    const detailDisplay = document.getElementById('detailDisplay');
+    const selects = [
+      document.getElementById('sel0'),
+      document.getElementById('sel1'),
+      document.getElementById('sel2'),
+      document.getElementById('sel3')
+    ];
+
+    let videoTrack = null;
+    let torchOn = false;
+    let frozen = false;
+    let zoomLevel = 1;
+    let currentBands = [1, 0, 2, 10]; // Default 1k Ohm (Brown, Black, Red, Gold)
+
+    // Populate manual adjustment dropdowns
+    function initSelects() {
+      selects.forEach((sel, idx) => {
+        COLORS.forEach((c, cIdx) => {
+          if ((idx === 0 || idx === 1) && c.digit === null) return;
+          if (idx === 3 && c.tol === null) return;
+          const opt = document.createElement('option');
+          opt.value = cIdx;
+          opt.textContent = c.name;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => {
+          frozen = true;
+          freezeBtn.textContent = 'Resume Scan';
+          freezeBtn.classList.add('active');
+          currentBands[idx] = parseInt(sel.value, 10);
+          renderResult(currentBands);
+        });
+      });
+    }
+
+    // Request Camera Permission on Pop-Up Button Click
+    grantBtn.addEventListener('click', async () => {
+      modalError.textContent = '';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        modalError.textContent = 'Camera API requires HTTPS (e.g. GitHub Pages).';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+        video.srcObject = stream;
+        videoTrack = stream.getVideoTracks()[0];
+        permissionModal.classList.add('hidden');
+        scanStatus.textContent = 'Scanning bands...';
+        requestAnimationFrame(processFrame);
+      } catch (err) {
+        modalError.textContent = 'Access denied or unavailable. Check browser site permissions.';
+      }
+    });
+
+    // Toggle Flashlight
+    torchBtn.addEventListener('click', async () => {
+      if (!videoTrack) return;
+      const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
+      if (!caps.torch) {
+        scanStatus.textContent = 'Flashlight not supported on this lens';
+        return;
+      }
+      torchOn = !torchOn;
+      await videoTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+      torchBtn.textContent = torchOn ? 'Flashlight: On' : 'Flashlight: Off';
+      torchBtn.classList.toggle('active', torchOn);
+    });
+
+    // Freeze / Resume Scanning
+    freezeBtn.addEventListener('click', () => {
+      frozen = !frozen;
+      freezeBtn.textContent = frozen ? 'Resume Scan' : 'Freeze Scan';
+      freezeBtn.classList.toggle('active', frozen);
+      scanStatus.textContent = frozen ? 'Scan frozen (tap dropdowns to adjust)' : 'Scanning bands...';
+    });
+
+    // Toggle Digital Zoom (1x -> 2x -> 3x)
+    zoomBtn.addEventListener('click', async () => {
+      if (!videoTrack) return;
+      const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
+      if (!caps.zoom) {
+        scanStatus.textContent = 'Zoom not supported on this lens';
+        return;
+      }
+      zoomLevel = zoomLevel === 1 ? 2 : (zoomLevel === 2 ? 3 : 1);
+      const clampedZoom = Math.min(Math.max(zoomLevel, caps.zoom.min), caps.zoom.max);
+      await videoTrack.applyConstraints({ advanced: [{ zoom: clampedZoom }] });
+      zoomBtn.textContent = `Zoom: ${zoomLevel}x`;
+      zoomBtn.classList.toggle('active', zoomLevel > 1);
+    });
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h *= 60;
+      }
+      return { h, s: s * 100, l: l * 100 };
+    }
+
+    function matchResistorColor(hsl, bandPos) {
+      let bestIdx = 0;
+      let bestScore = Infinity;
+
+      COLORS.forEach((c, idx) => {
+        if ((bandPos === 0 || bandPos === 1) && c.digit === null) return;
+        if (bandPos === 3 && c.tol === null) return;
+
+        let hueDiff = Math.abs(hsl.h - c.h);
+        if (hueDiff > 180) hueDiff = 360 - hueDiff;
+
+        // Weight hue heavily for saturated colors, lightness/saturation for neutrals
+        const isNeutral = c.s < 15 || hsl.s < 18;
+        const score = isNeutral
+          ? Math.abs(hsl.s - c.s) * 1.4 + Math.abs(hsl.l - c.l) * 1.6
+          : hueDiff * 2.2 + Math.abs(hsl.s - c.s) * 0.6 + Math.abs(hsl.l - c.l) * 0.8;
+
+        if (score < bestScore) {
+          bestScore = score;
+          bestIdx = idx;
+        }
+      });
+      return bestIdx;
+    }
+
+    function formatOhms(val) {
+      if (val >= 1e9) return (val / 1e9).toFixed(2).replace(/\.00$/, '') + ' G\u2126';
+      if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.00$/, '') + ' M\u2126';
+      if (val >= 1e3) return (val / 1e3).toFixed(2).replace(/\.00$/, '') + ' k\u2126';
+      return val.toFixed(2).replace(/\.00$/, '') + ' \u2126';
+    }
+
+    function renderResult(indices) {
+      const c0 = COLORS[indices[0]];
+      const c1 = COLORS[indices[1]];
+      const c2 = COLORS[indices[2]];
+      const c3 = COLORS[indices[3]];
+
+      indices.forEach((cIdx, i) => {
+        document.getElementById(`swatch${i}`).style.backgroundColor = COLORS[cIdx].hex;
+        document.getElementById(`name${i}`).textContent = COLORS[cIdx].name;
+        selects[i].value = cIdx;
+      });
+
+      const base = (c0.digit * 10) + c1.digit;
+      const ohms = base * c2.mult;
+      ohmDisplay.textContent = `${formatOhms(ohms)} ${c3.tol}`;
+      detailDisplay.textContent = `${base} \u00D7 ${c2.mult} \u2126 (${c0.name} - ${c1.name} - ${c2.name} - ${c3.name})`;
+    }
+
+    function processFrame() {
+      if (!frozen && video.readyState === video.HAVE_ENOUGH_DATA) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        // Crop central horizontal strip matching the reticle pill
+        const cropW = vw * 0.45;
+        const cropH = vh * 0.08;
+        const sx = (vw - cropW) / 2;
+        const sy = (vh - cropH) / 2;
+
+        ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+        // Average vertical columns into a 1D scanline
+        const cols = [];
+        for (let x = 0; x < canvas.width; x++) {
+          let r = 0, g = 0, b = 0;
+          for (let y = 0; y < canvas.height; y++) {
+            const i = (y * canvas.width + x) * 4;
+            r += imgData[i];
+            g += imgData[i + 1];
+            b += imgData[i + 2];
+          }
+          r /= canvas.height;
+          g /= canvas.height;
+          b /= canvas.height;
+          cols.push({ r, g, b, hsl: rgbToHsl(r, g, b) });
+        }
+
+        // Estimate resistor body color from edges/median of strip
+        const bodySample = cols[Math.floor(canvas.width * 0.12)];
+        const diffs = cols.map((c, x) => {
+          const dist = Math.hypot(c.r - bodySample.r, c.g - bodySample.g, c.b - bodySample.b);
+          return { x, dist, hsl: c.hsl };
+        });
+
+        // Find contiguous peaks that differ from resistor body
+        const bands = [];
+        let inBand = false;
+        let bandStart = 0;
+        for (let x = 15; x < canvas.width - 15; x++) {
+          if (diffs[x].dist > 36 && !inBand) {
+            inBand = true;
+            bandStart = x;
+          } else if ((diffs[x].dist <= 36 || x === canvas.width - 16) && inBand) {
+            inBand = false;
+            const width = x - bandStart;
+            if (width >= 3 && width <= 35) {
+              const mid = Math.floor((bandStart + x) / 2);
+              bands.push(diffs[mid].hsl);
+            }
+          }
+        }
+
+        if (bands.length >= 4) {
+          // Pick 4 primary bands (first 3 on left, tolerance band on right)
+          const picked = [bands[0], bands[1], bands[2], bands[bands.length - 1]];
+          currentBands = picked.map((hsl, idx) => matchResistorColor(hsl, idx));
+          renderResult(currentBands);
+          scanStatus.textContent = '4 bands locked';
+        } else {
+          scanStatus.textContent = `Detected ${bands.length}/4 bands — center resistor`;
+        }
+      }
+      requestAnimationFrame(processFrame);
+    }
+
+    initSelects();
+    renderResult(currentBands);
+  </script>
+</body>
+</html>
