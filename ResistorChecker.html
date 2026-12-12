@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Resistor Scanner</title>
+  <title>Resistor Scanner (4 / 5 / 6 Band)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -21,7 +21,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 16px;
+      padding: 14px;
       overflow-x: hidden;
     }
 
@@ -95,11 +95,6 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 0 16px rgba(0, 242, 255, 0.5);
-      transition: transform 0.15s ease;
-    }
-
-    .btn-grant:active {
-      transform: scale(0.96);
     }
 
     .error-msg {
@@ -109,36 +104,34 @@
       min-height: 16px;
     }
 
-    /* Header */
     .header {
       text-align: center;
       width: 100%;
     }
 
     .header h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: #00f2ff;
       letter-spacing: 1px;
       text-transform: uppercase;
     }
 
     .header p {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #8ccad4;
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
-    /* Circular Scanner Viewport */
     .scanner-ring {
       position: relative;
-      width: 280px;
-      height: 280px;
+      width: 260px;
+      height: 260px;
       border-radius: 50%;
       overflow: hidden;
       border: 3px solid #00f2ff;
       box-shadow: 0 0 25px rgba(0, 242, 255, 0.3);
       background: #02121d;
-      margin: 12px 0;
+      margin: 10px 0;
     }
 
     video {
@@ -147,47 +140,42 @@
       object-fit: cover;
     }
 
-    /* Target Alignment Pill */
     .reticle-pill {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 190px;
-      height: 44px;
+      width: 196px;
+      height: 42px;
       border: 2px dashed #00f2ff;
       border-radius: 999px;
       box-shadow: 0 0 0 999px rgba(0, 10, 18, 0.45);
       pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
     }
 
     .reticle-label {
       position: absolute;
-      bottom: 24px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 10, 18, 0.8);
+      background: rgba(0, 10, 18, 0.82);
       border: 1px solid rgba(0, 242, 255, 0.5);
       color: #00f2ff;
-      font-size: 0.72rem;
-      padding: 4px 12px;
+      font-size: 0.7rem;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
     }
 
-    /* Controls */
     .controls {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       justify-content: center;
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
+      margin-bottom: 8px;
     }
 
     .pill-btn {
@@ -195,8 +183,8 @@
       color: #00f2ff;
       border: 1px solid #00f2ff;
       border-radius: 999px;
-      padding: 10px 18px;
-      font-size: 0.85rem;
+      padding: 8px 14px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -206,84 +194,77 @@
       color: #000a12;
     }
 
-    /* Readout Panel */
     .readout-card {
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       background: #031826;
       border: 1px solid rgba(0, 242, 255, 0.4);
-      border-radius: 28px;
-      padding: 16px;
+      border-radius: 26px;
+      padding: 14px;
       text-align: center;
     }
 
     .ohm-value {
-      font-size: 1.9rem;
+      font-size: 1.65rem;
       font-weight: 800;
       color: #00f2ff;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .ohm-sub {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: #9ed8e2;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
-    .bands-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
+    .bands-grid {
+      display: grid;
+      gap: 5px;
     }
+
+    .bands-grid.mode-4 { grid-template-columns: repeat(4, 1fr); }
+    .bands-grid.mode-5 { grid-template-columns: repeat(5, 1fr); }
+    .bands-grid.mode-6 { grid-template-columns: repeat(6, 1fr); }
 
     .band-chip {
-      flex: 1;
       background: #000a12;
       border: 1px solid rgba(0, 242, 255, 0.3);
-      border-radius: 999px;
-      padding: 8px 4px;
+      border-radius: 18px;
+      padding: 6px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .band-title {
-      font-size: 0.65rem;
+      font-size: 0.58rem;
       color: #7ab8c4;
       text-transform: uppercase;
     }
 
     .band-swatch {
-      width: 22px;
-      height: 22px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: 1px solid #ffffff55;
       background: #222;
     }
 
     .band-name {
-      font-size: 0.72rem;
+      font-size: 0.65rem;
       font-weight: 600;
       color: #e6fbff;
     }
 
-    /* Manual Band Override Selectors */
-    .manual-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
     select {
-      flex: 1;
+      width: 100%;
       background: #000a12;
       color: #00f2ff;
       border: 1px solid rgba(0, 242, 255, 0.4);
       border-radius: 999px;
-      padding: 6px 4px;
-      font-size: 0.72rem;
+      padding: 4px 2px;
+      font-size: 0.64rem;
       text-align: center;
       outline: none;
     }
@@ -301,7 +282,7 @@
       <div class="modal-icon">&#128247;</div>
       <div class="modal-title">Camera Access Required</div>
       <div class="modal-text">
-        Grant permission to use your rear camera so the scanner can read resistor color bands in real time.
+        Grant permission to use your rear camera so the scanner can read 4-, 5-, and 6-band resistors.
       </div>
       <button id="grantBtn" class="btn-grant">Grant Access</button>
       <div id="modalError" class="error-msg"></div>
@@ -310,7 +291,7 @@
 
   <div class="header">
     <h1>Resistor Scanner</h1>
-    <p>Place resistor on white paper inside the oval</p>
+    <p>Align resistor inside the oval on white paper</p>
   </div>
 
   <div class="scanner-ring">
@@ -320,64 +301,43 @@
   </div>
 
   <div class="controls">
+    <button id="bandCountBtn" class="pill-btn active">Bands: 6</button>
     <button id="torchBtn" class="pill-btn">Flashlight: Off</button>
-    <button id="freezeBtn" class="pill-btn">Freeze Scan</button>
+    <button id="freezeBtn" class="pill-btn">Freeze</button>
     <button id="zoomBtn" class="pill-btn">Zoom: 1x</button>
   </div>
 
   <div class="readout-card">
     <div id="ohmDisplay" class="ohm-value">-- &#8486;</div>
-    <div id="detailDisplay" class="ohm-sub">Align 4 bands left-to-right (tolerance on right)</div>
+    <div id="detailDisplay" class="ohm-sub">Select or adjust bands below</div>
 
-    <div class="bands-row">
-      <div class="band-chip">
-        <span class="band-title">1st Digit</span>
-        <div id="swatch0" class="band-swatch"></div>
-        <span id="name0" class="band-name">?</span>
-      </div>
-      <div class="band-chip">
-        <span class="band-title">2nd Digit</span>
-        <div id="swatch1" class="band-swatch"></div>
-        <span id="name1" class="band-name">?</span>
-      </div>
-      <div class="band-chip">
-        <span class="band-title">Multiplier</span>
-        <div id="swatch2" class="band-swatch"></div>
-        <span id="name2" class="band-name">?</span>
-      </div>
-      <div class="band-chip">
-        <span class="band-title">Tolerance</span>
-        <div id="swatch3" class="band-swatch"></div>
-        <span id="name3" class="band-name">?</span>
-      </div>
-    </div>
-
-    <!-- Fine-tune dropdowns in case lighting skews a band -->
-    <div class="manual-row">
-      <select id="sel0" aria-label="1st Digit"></select>
-      <select id="sel1" aria-label="2nd Digit"></select>
-      <select id="sel2" aria-label="Multiplier"></select>
-      <select id="sel3" aria-label="Tolerance"></select>
-    </div>
+    <div id="swatchesRow" class="bands-grid mode-6" style="margin-bottom: 6px;"></div>
+    <div id="selectsRow" class="bands-grid mode-6"></div>
   </div>
 
-  <canvas id="procCanvas" width="200" height="40"></canvas>
+  <canvas id="procCanvas" width="240" height="40"></canvas>
 
   <script>
     const COLORS = [
-      { name: 'Black',  digit: 0, mult: 1,          tol: null,     hex: '#1a1a1a', h: 0,   s: 0,  l: 12 },
-      { name: 'Brown',  digit: 1, mult: 10,         tol: '±1%',    hex: '#6e3b1e', h: 22,  s: 55, l: 27 },
-      { name: 'Red',    digit: 2, mult: 100,        tol: '±2%',    hex: '#d62828', h: 0,   s: 78, l: 48 },
-      { name: 'Orange', digit: 3, mult: 1000,       tol: null,     hex: '#f77f00', h: 28,  s: 92, l: 52 },
-      { name: 'Yellow', digit: 4, mult: 10000,      tol: null,     hex: '#fcbf49', h: 48,  s: 90, l: 56 },
-      { name: 'Green',  digit: 5, mult: 100000,     tol: '±0.5%',  hex: '#2a9d8f', h: 135, s: 65, l: 38 },
-      { name: 'Blue',   digit: 6, mult: 1000000,    tol: '±0.25%', hex: '#1d63b8', h: 215, s: 75, l: 44 },
-      { name: 'Violet', digit: 7, mult: 10000000,   tol: '±0.1%',  hex: '#7b2cbf', h: 275, s: 65, l: 46 },
-      { name: 'Grey',   digit: 8, mult: 100000000,  tol: '±0.05%', hex: '#8d99ae', h: 210, s: 10, l: 55 },
-      { name: 'White',  digit: 9, mult: 1000000000, tol: null,     hex: '#f8f9fa', h: 0,   s: 0,  l: 92 },
-      { name: 'Gold',   digit: null, mult: 0.1,     tol: '±5%',    hex: '#d4af37', h: 44,  s: 65, l: 52 },
-      { name: 'Silver', digit: null, mult: 0.01,    tol: '±10%',   hex: '#c0c0c0', h: 0,   s: 0,  l: 75 }
+      { name: 'Black',  digit: 0, mult: 1,          tol: null,     tcr: null,      hex: '#1a1a1a', h: 0,   s: 0,  l: 12 },
+      { name: 'Brown',  digit: 1, mult: 10,         tol: '±1%',    tcr: '100ppm',  hex: '#6e3b1e', h: 22,  s: 55, l: 27 },
+      { name: 'Red',    digit: 2, mult: 100,        tol: '±2%',    tcr: '50ppm',   hex: '#d62828', h: 0,   s: 78, l: 48 },
+      { name: 'Orange', digit: 3, mult: 1000,       tol: null,     tcr: '15ppm',   hex: '#f77f00', h: 28,  s: 92, l: 52 },
+      { name: 'Yellow', digit: 4, mult: 10000,      tol: null,     tcr: '25ppm',   hex: '#fcbf49', h: 48,  s: 90, l: 56 },
+      { name: 'Green',  digit: 5, mult: 100000,     tol: '±0.5%',  tcr: null,      hex: '#2a9d8f', h: 135, s: 65, l: 38 },
+      { name: 'Blue',   digit: 6, mult: 1000000,    tol: '±0.25%', tcr: '10ppm',   hex: '#1d63b8', h: 215, s: 75, l: 44 },
+      { name: 'Violet', digit: 7, mult: 10000000,   tol: '±0.1%',  tcr: '5ppm',    hex: '#7b2cbf', h: 275, s: 65, l: 46 },
+      { name: 'Grey',   digit: 8, mult: 100000000,  tol: '±0.05%', tcr: null,      hex: '#8d99ae', h: 210, s: 10, l: 55 },
+      { name: 'White',  digit: 9, mult: 1000000000, tol: null,     tcr: null,      hex: '#f8f9fa', h: 0,   s: 0,  l: 92 },
+      { name: 'Gold',   digit: null, mult: 0.1,     tol: '±5%',    tcr: null,      hex: '#d4af37', h: 44,  s: 65, l: 52 },
+      { name: 'Silver', digit: null, mult: 0.01,    tol: '±10%',   tcr: null,      hex: '#c0c0c0', h: 0,   s: 0,  l: 75 }
     ];
+
+    const BAND_ROLES = {
+      4: ['D1', 'D2', 'Mult', 'Tol'],
+      5: ['D1', 'D2', 'D3', 'Mult', 'Tol'],
+      6: ['D1', 'D2', 'D3', 'Mult', 'Tol', 'TCR']
+    };
 
     const permissionModal = document.getElementById('permissionModal');
     const grantBtn = document.getElementById('grantBtn');
@@ -387,47 +347,77 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
     const scanStatus = document.getElementById('scanStatus');
+    const bandCountBtn = document.getElementById('bandCountBtn');
     const torchBtn = document.getElementById('torchBtn');
     const freezeBtn = document.getElementById('freezeBtn');
     const zoomBtn = document.getElementById('zoomBtn');
 
     const ohmDisplay = document.getElementById('ohmDisplay');
     const detailDisplay = document.getElementById('detailDisplay');
-    const selects = [
-      document.getElementById('sel0'),
-      document.getElementById('sel1'),
-      document.getElementById('sel2'),
-      document.getElementById('sel3')
-    ];
+    const swatchesRow = document.getElementById('swatchesRow');
+    const selectsRow = document.getElementById('selectsRow');
 
     let videoTrack = null;
     let torchOn = false;
     let frozen = false;
     let zoomLevel = 1;
-    let currentBands = [1, 0, 2, 10]; // Default 1k Ohm (Brown, Black, Red, Gold)
+    let bandCount = 6; // Default 6-band
+    let selectedIndices = [1, 0, 0, 2, 1, 1]; // 100 Ohm ±1% 100ppm
 
-    // Populate manual adjustment dropdowns
-    function initSelects() {
-      selects.forEach((sel, idx) => {
+    function buildBandUI() {
+      const roles = BAND_ROLES[bandCount];
+      swatchesRow.className = `bands-grid mode-${bandCount}`;
+      selectsRow.className = `bands-grid mode-${bandCount}`;
+      swatchesRow.innerHTML = '';
+      selectsRow.innerHTML = '';
+
+      roles.forEach((role, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'band-chip';
+        chip.innerHTML = `
+          <span class="band-title">${role}</span>
+          <div id="swatch-${idx}" class="band-swatch"></div>
+          <span id="name-${idx}" class="band-name">?</span>
+        `;
+        swatchesRow.appendChild(chip);
+
+        const sel = document.createElement('select');
+        sel.id = `sel-${idx}`;
         COLORS.forEach((c, cIdx) => {
-          if ((idx === 0 || idx === 1) && c.digit === null) return;
-          if (idx === 3 && c.tol === null) return;
+          if ((role === 'D1' || role === 'D2' || role === 'D3') && c.digit === null) return;
+          if (role === 'Tol' && c.tol === null) return;
+          if (role === 'TCR' && c.tcr === null) return;
           const opt = document.createElement('option');
           opt.value = cIdx;
           opt.textContent = c.name;
           sel.appendChild(opt);
         });
+
+        // Ensure current value is valid for this role
+        if (!Array.from(sel.options).some(o => parseInt(o.value, 10) === selectedIndices[idx])) {
+          selectedIndices[idx] = parseInt(sel.options[0].value, 10);
+        }
+        sel.value = selectedIndices[idx];
+
         sel.addEventListener('change', () => {
           frozen = true;
-          freezeBtn.textContent = 'Resume Scan';
+          freezeBtn.textContent = 'Resume';
           freezeBtn.classList.add('active');
-          currentBands[idx] = parseInt(sel.value, 10);
-          renderResult(currentBands);
+          selectedIndices[idx] = parseInt(sel.value, 10);
+          renderResult();
         });
+        selectsRow.appendChild(sel);
       });
+
+      renderResult();
     }
 
-    // Request Camera Permission on Pop-Up Button Click
+    bandCountBtn.addEventListener('click', () => {
+      bandCount = bandCount === 6 ? 5 : (bandCount === 5 ? 4 : 6);
+      bandCountBtn.textContent = `Bands: ${bandCount}`;
+      buildBandUI();
+    });
+
     grantBtn.addEventListener('click', async () => {
       modalError.textContent = '';
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -436,24 +426,19 @@
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          },
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
         video.srcObject = stream;
         videoTrack = stream.getVideoTracks()[0];
         permissionModal.classList.add('hidden');
-        scanStatus.textContent = 'Scanning bands...';
+        scanStatus.textContent = `Scanning ${bandCount} bands...`;
         requestAnimationFrame(processFrame);
       } catch (err) {
         modalError.textContent = 'Access denied or unavailable. Check browser site permissions.';
       }
     });
 
-    // Toggle Flashlight
     torchBtn.addEventListener('click', async () => {
       if (!videoTrack) return;
       const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
@@ -467,15 +452,13 @@
       torchBtn.classList.toggle('active', torchOn);
     });
 
-    // Freeze / Resume Scanning
     freezeBtn.addEventListener('click', () => {
       frozen = !frozen;
-      freezeBtn.textContent = frozen ? 'Resume Scan' : 'Freeze Scan';
+      freezeBtn.textContent = frozen ? 'Resume' : 'Freeze';
       freezeBtn.classList.toggle('active', frozen);
-      scanStatus.textContent = frozen ? 'Scan frozen (tap dropdowns to adjust)' : 'Scanning bands...';
+      scanStatus.textContent = frozen ? 'Frozen — adjust dropdowns if needed' : `Scanning ${bandCount} bands...`;
     });
 
-    // Toggle Digital Zoom (1x -> 2x -> 3x)
     zoomBtn.addEventListener('click', async () => {
       if (!videoTrack) return;
       const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
@@ -507,18 +490,18 @@
       return { h, s: s * 100, l: l * 100 };
     }
 
-    function matchResistorColor(hsl, bandPos) {
+    function matchColorForRole(hsl, role) {
       let bestIdx = 0;
       let bestScore = Infinity;
 
       COLORS.forEach((c, idx) => {
-        if ((bandPos === 0 || bandPos === 1) && c.digit === null) return;
-        if (bandPos === 3 && c.tol === null) return;
+        if ((role === 'D1' || role === 'D2' || role === 'D3') && c.digit === null) return;
+        if (role === 'Tol' && c.tol === null) return;
+        if (role === 'TCR' && c.tcr === null) return;
 
         let hueDiff = Math.abs(hsl.h - c.h);
         if (hueDiff > 180) hueDiff = 360 - hueDiff;
 
-        // Weight hue heavily for saturated colors, lightness/saturation for neutrals
         const isNeutral = c.s < 15 || hsl.s < 18;
         const score = isNeutral
           ? Math.abs(hsl.s - c.s) * 1.4 + Math.abs(hsl.l - c.l) * 1.6
@@ -533,36 +516,50 @@
     }
 
     function formatOhms(val) {
-      if (val >= 1e9) return (val / 1e9).toFixed(2).replace(/\.00$/, '') + ' G\u2126';
-      if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.00$/, '') + ' M\u2126';
-      if (val >= 1e3) return (val / 1e3).toFixed(2).replace(/\.00$/, '') + ' k\u2126';
-      return val.toFixed(2).replace(/\.00$/, '') + ' \u2126';
+      if (val >= 1e9) return (val / 1e9).toFixed(2).replace(/\.?0+$/, '') + ' G\u2126';
+      if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.?0+$/, '') + ' M\u2126';
+      if (val >= 1e3) return (val / 1e3).toFixed(2).replace(/\.?0+$/, '') + ' k\u2126';
+      return val.toFixed(2).replace(/\.?0+$/, '') + ' \u2126';
     }
 
-    function renderResult(indices) {
-      const c0 = COLORS[indices[0]];
-      const c1 = COLORS[indices[1]];
-      const c2 = COLORS[indices[2]];
-      const c3 = COLORS[indices[3]];
-
-      indices.forEach((cIdx, i) => {
-        document.getElementById(`swatch${i}`).style.backgroundColor = COLORS[cIdx].hex;
-        document.getElementById(`name${i}`).textContent = COLORS[cIdx].name;
-        selects[i].value = cIdx;
+    function renderResult() {
+      const roles = BAND_ROLES[bandCount];
+      roles.forEach((role, idx) => {
+        const c = COLORS[selectedIndices[idx]];
+        document.getElementById(`swatch-${idx}`).style.backgroundColor = c.hex;
+        document.getElementById(`name-${idx}`).textContent = c.name;
+        const sel = document.getElementById(`sel-${idx}`);
+        if (sel) sel.value = selectedIndices[idx];
       });
 
-      const base = (c0.digit * 10) + c1.digit;
-      const ohms = base * c2.mult;
-      ohmDisplay.textContent = `${formatOhms(ohms)} ${c3.tol}`;
-      detailDisplay.textContent = `${base} \u00D7 ${c2.mult} \u2126 (${c0.name} - ${c1.name} - ${c2.name} - ${c3.name})`;
+      let base = 0, mult = 1, tol = '', tcr = '';
+      if (bandCount === 4) {
+        base = COLORS[selectedIndices[0]].digit * 10 + COLORS[selectedIndices[1]].digit;
+        mult = COLORS[selectedIndices[2]].mult;
+        tol = COLORS[selectedIndices[3]].tol || '';
+      } else if (bandCount === 5) {
+        base = COLORS[selectedIndices[0]].digit * 100 + COLORS[selectedIndices[1]].digit * 10 + COLORS[selectedIndices[2]].digit;
+        mult = COLORS[selectedIndices[3]].mult;
+        tol = COLORS[selectedIndices[4]].tol || '';
+      } else {
+        base = COLORS[selectedIndices[0]].digit * 100 + COLORS[selectedIndices[1]].digit * 10 + COLORS[selectedIndices[2]].digit;
+        mult = COLORS[selectedIndices[3]].mult;
+        tol = COLORS[selectedIndices[4]].tol || '';
+        tcr = COLORS[selectedIndices[5]].tcr || '';
+      }
+
+      const ohms = base * mult;
+      ohmDisplay.textContent = `${formatOhms(ohms)} ${tol}`;
+      detailDisplay.textContent = tcr
+        ? `${base} \u00D7 ${mult} \u2126 • Temp Coeff: ${tcr}`
+        : `${base} \u00D7 ${mult} \u2126 (${bandCount}-band)`;
     }
 
     function processFrame() {
       if (!frozen && video.readyState === video.HAVE_ENOUGH_DATA) {
         const vw = video.videoWidth;
         const vh = video.videoHeight;
-        // Crop central horizontal strip matching the reticle pill
-        const cropW = vw * 0.45;
+        const cropW = vw * 0.48;
         const cropH = vh * 0.08;
         const sx = (vw - cropW) / 2;
         const sy = (vh - cropH) / 2;
@@ -570,7 +567,6 @@
         ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
 
-        // Average vertical columns into a 1D scanline
         const cols = [];
         for (let x = 0; x < canvas.width; x++) {
           let r = 0, g = 0, b = 0;
@@ -580,52 +576,56 @@
             g += imgData[i + 1];
             b += imgData[i + 2];
           }
-          r /= canvas.height;
-          g /= canvas.height;
-          b /= canvas.height;
+          r /= canvas.height; g /= canvas.height; b /= canvas.height;
           cols.push({ r, g, b, hsl: rgbToHsl(r, g, b) });
         }
 
-        // Estimate resistor body color from edges/median of strip
-        const bodySample = cols[Math.floor(canvas.width * 0.12)];
-        const diffs = cols.map((c, x) => {
-          const dist = Math.hypot(c.r - bodySample.r, c.g - bodySample.g, c.b - bodySample.b);
-          return { x, dist, hsl: c.hsl };
-        });
+        const bodySample = cols[Math.floor(canvas.width * 0.1)];
+        const diffs = cols.map((c, x) => ({
+          x,
+          dist: Math.hypot(c.r - bodySample.r, c.g - bodySample.g, c.b - bodySample.b),
+          hsl: c.hsl
+        }));
 
-        // Find contiguous peaks that differ from resistor body
         const bands = [];
         let inBand = false;
         let bandStart = 0;
-        for (let x = 15; x < canvas.width - 15; x++) {
-          if (diffs[x].dist > 36 && !inBand) {
+        for (let x = 12; x < canvas.width - 12; x++) {
+          if (diffs[x].dist > 34 && !inBand) {
             inBand = true;
             bandStart = x;
-          } else if ((diffs[x].dist <= 36 || x === canvas.width - 16) && inBand) {
+          } else if ((diffs[x].dist <= 34 || x === canvas.width - 13) && inBand) {
             inBand = false;
             const width = x - bandStart;
-            if (width >= 3 && width <= 35) {
+            if (width >= 2 && width <= 32) {
               const mid = Math.floor((bandStart + x) / 2);
               bands.push(diffs[mid].hsl);
             }
           }
         }
 
-        if (bands.length >= 4) {
-          // Pick 4 primary bands (first 3 on left, tolerance band on right)
-          const picked = [bands[0], bands[1], bands[2], bands[bands.length - 1]];
-          currentBands = picked.map((hsl, idx) => matchResistorColor(hsl, idx));
-          renderResult(currentBands);
-          scanStatus.textContent = '4 bands locked';
+        if (bands.length >= bandCount) {
+          const roles = BAND_ROLES[bandCount];
+          // Take first N-1 bands or evenly spaced bands across detected peaks
+          const picked = [];
+          for (let i = 0; i < bandCount; i++) {
+            const pos = Math.min(
+              bands.length - 1,
+              Math.round((i * (bands.length - 1)) / Math.max(1, bandCount - 1))
+            );
+            picked.push(bands[pos]);
+          }
+          selectedIndices = picked.map((hsl, idx) => matchColorForRole(hsl, roles[idx]));
+          renderResult();
+          scanStatus.textContent = `${bandCount}/${bandCount} bands locked`;
         } else {
-          scanStatus.textContent = `Detected ${bands.length}/4 bands — center resistor`;
+          scanStatus.textContent = `Detected ${bands.length}/${bandCount} bands — adjust zoom/light`;
         }
       }
       requestAnimationFrame(processFrame);
     }
 
-    initSelects();
-    renderResult(currentBands);
+    buildBandUI();
   </script>
 </body>
 </html>
