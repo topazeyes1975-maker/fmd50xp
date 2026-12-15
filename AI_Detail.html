@@ -2,29 +2,170 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Master AI Prompt Generator</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
-    .card { max-width: 750px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    h2 { margin: 0 0 6px; }
+    .subtitle {
+      margin: 0 0 18px;
+      color: #94a3b8;
+      font-size: 0.88rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .full-width, .btn-span { grid-column: span 1 !important; }
+    }
     .full-width { grid-column: span 2; }
-    label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 600; }
-    input, select { width: 100%; padding: 10px; margin-top: 5px; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; box-sizing: border-box; }
-    button { grid-column: span 2; margin-top: 15px; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 600;
+      display: block;
+    }
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    button {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
     button:hover { background: #1d4ed8; }
-    .btn-secondary { background: #334155; margin-top: 10px; }
+    .btn-secondary { background: #334155; }
     .btn-secondary:hover { background: #475569; }
-    .output { margin-top: 20px; padding: 15px; background: #090d16; border-left: 4px solid #3b82f6; border-radius: 4px; white-space: pre-wrap; font-family: monospace; }
+    .output {
+      margin-top: 20px;
+      padding: 15px;
+      background: #090d16;
+      border-left: 4px solid #3b82f6;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
     .hidden { display: none; }
-    .dynamic-group { background: #111827; padding: 14px; border-radius: 8px; border: 1px solid #374151; margin-top: 12px; }
-    .char-preview-thumb { max-height: 80px; border-radius: 4px; margin-top: 8px; border: 1px solid #475569; display: block; }
-    .sub-label { font-size: 0.75rem; color: #cbd5e1; font-weight: normal; margin-top: 6px; display: block; }
+    .dynamic-group {
+      background: #111827;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      margin-top: 12px;
+    }
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    @media (max-width: 600px) {
+      .char-grid { grid-template-columns: 1fr; }
+    }
+    .char-preview-thumb {
+      max-height: 85px;
+      border-radius: 6px;
+      margin-top: 8px;
+      border: 1px solid #475569;
+      display: block;
+    }
+    .sub-label {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      font-weight: normal;
+      margin-top: 8px;
+      display: block;
+    }
+    .checks-section {
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      text-transform: none;
+      letter-spacing: normal;
+      color: #e2e8f0;
+      font-weight: normal;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
 
 <div class="card">
   <h2>Master AI Prompt Generator</h2>
+  <p class="subtitle">Fill in your scene details and press <strong>Enter</strong> (or click Generate) to compile your prompt.</p>
   
   <label for="category">Select Creative Mode</label>
   <select id="category" onchange="renderFields()">
@@ -33,15 +174,26 @@
     <option value="business">3. Business / Writing / Marketing</option>
   </select>
 
-  <div id="dynamic-form" class="grid"></div>
+  <form id="promptForm" onsubmit="event.preventDefault(); buildPrompt();">
+    <div id="dynamic-form" class="grid"></div>
 
-  <button onclick="buildPrompt()">Generate Master Prompt</button>
-  <button class="btn-secondary" onclick="copyPrompt()">Copy to Clipboard</button>
+    <div class="btn-row">
+      <button type="submit">Generate Master Prompt (Enter)</button>
+      <button type="button" class="btn-secondary" id="copyBtn" onclick="copyPrompt()">Copy to Clipboard</button>
+      <button type="button" class="btn-secondary" onclick="clearForm()">Clear All</button>
+    </div>
+  </form>
 
   <div id="output-box" class="output">Your detailed prompt will assemble here...</div>
 </div>
 
 <script>
+const optionalCinemaFields = [
+  { chk: 'chkCamera', id: 'optCamera', label: 'Camera Angle & Framing', ph: 'e.g., Wide shot, eye-level, slow tracking pan, locked frame' },
+  { chk: 'chkMood', id: 'optMood', label: 'Emotional Tone & Pacing', ph: 'e.g., Tense, calm, steady movement, dramatic pause' },
+  { chk: 'chkAudio', id: 'optAudio', label: 'Sound Effects / Voice Notes', ph: 'e.g., Heavy footsteps stopping at wall, clear spoken dialogue' }
+];
+
 function checkCustom(selectId, inputId) {
   const sel = document.getElementById(selectId);
   const inp = document.getElementById(inputId);
@@ -52,7 +204,6 @@ function checkCustom(selectId, inputId) {
   }
 }
 
-// Preview uploaded image file for character
 function handleImagePreview(input, imgId, nameContainerId) {
   const file = input.files[0];
   const imgTag = document.getElementById(imgId);
@@ -66,10 +217,12 @@ function handleImagePreview(input, imgId, nameContainerId) {
     };
     reader.readAsDataURL(file);
     nameTag.value = `Reference Image: [${file.name}]`;
+  } else {
+    imgTag.classList.add('hidden');
+    nameTag.value = '';
   }
 }
 
-// Generate dynamic inputs for characters with Image & Description support
 function updateCharacterInputs() {
   const count = parseInt(document.getElementById('charCount').value, 10);
   const container = document.getElementById('character-fields-container');
@@ -78,24 +231,34 @@ function updateCharacterInputs() {
   for (let i = 1; i <= count; i++) {
     container.innerHTML += `
       <div class="dynamic-group">
-        <label style="color: #60a5fa;">Character ${i} Identity & Action</label>
+        <label style="color: #60a5fa;">Character ${i} — Identity, Words, Direction &amp; Movement</label>
         
-        <span class="sub-label">Option A: Upload Reference Image</span>
-        <input type="file" accept="image/*" onchange="handleImagePreview(this, 'preview-${i}', 'img-ref-name-${i}')" style="font-size: 0.8rem; padding: 6px;">
+        <span class="sub-label">Picture of Character ${i} (Reference Upload)</span>
+        <input type="file" accept="image/*" onchange="handleImagePreview(this, 'preview-${i}', 'img-ref-name-${i}')" style="font-size: 0.82rem; padding: 6px;">
         <input type="hidden" id="img-ref-name-${i}" value="">
         <img id="preview-${i}" class="char-preview-thumb hidden" alt="Character ${i} Preview">
 
-        <span class="sub-label">Option B: Visual Description (Appearance, Clothing, Features)</span>
-        <input type="text" class="char-desc" placeholder="e.g., Cyberpunk detective in a brown leather trench coat with glowing blue cybernetic eyes">
+        <span class="sub-label">Character ${i} Visual Description (Appearance, Clothing, Features)</span>
+        <input type="text" class="char-desc" placeholder="e.g., Tall traveler in a dark coat with silver hair">
 
-        <span class="sub-label">Character Action in Scene</span>
-        <input type="text" class="char-action" placeholder="e.g., Drawing a chrome pistol while crouching behind cover">
+        <span class="sub-label">Words Character ${i} Is Saying (Dialogue)</span>
+        <input type="text" class="char-words" placeholder="e.g., &quot;Stop right there—the door won't open.&quot;">
+
+        <div class="char-grid">
+          <div>
+            <span class="sub-label">Direction (Facing / Path)</span>
+            <input type="text" class="char-dir" placeholder="e.g., Facing left toward the doorway">
+          </div>
+          <div>
+            <span class="sub-label">Movement / Action</span>
+            <input type="text" class="char-action" placeholder="e.g., Walks forward slowly and stops at the counter">
+          </div>
+        </div>
       </div>
     `;
   }
 }
 
-// Generate dynamic inputs for objects
 function updateObjectInputs() {
   const count = parseInt(document.getElementById('objCount').value, 10);
   const container = document.getElementById('object-fields-container');
@@ -104,11 +267,36 @@ function updateObjectInputs() {
   for (let i = 1; i <= count; i++) {
     container.innerHTML += `
       <div class="dynamic-group">
-        <label style="color: #f59e0b;">Key Object ${i}</label>
-        <input type="text" class="obj-input" placeholder="e.g., A rusty vintage car idling under a broken streetlamp">
+        <label style="color: #f59e0b;">Key Scene Object ${i}</label>
+        <input type="text" class="obj-input" placeholder="e.g., A vintage wooden desk with a glowing lantern">
       </div>
     `;
   }
+}
+
+function syncOptionalCinemaInputs() {
+  const container = document.getElementById('optional-cinema-inputs');
+  if (!container) return;
+
+  const saved = {};
+  container.querySelectorAll('input[data-opt]').forEach(el => {
+    saved[el.id] = el.value;
+  });
+
+  container.innerHTML = '';
+  optionalCinemaFields.forEach(item => {
+    const chk = document.getElementById(item.chk);
+    if (chk && chk.checked) {
+      const wrap = document.createElement('div');
+      wrap.className = 'full-width';
+      wrap.style.marginTop = '10px';
+      wrap.innerHTML = `
+        <label for="${item.id}">${item.label}</label>
+        <input type="text" id="${item.id}" data-opt="1" placeholder="${item.ph}" value="${saved[item.id] || ''}">
+      `;
+      container.appendChild(wrap);
+    }
+  });
 }
 
 function renderFields() {
@@ -119,10 +307,9 @@ function renderFields() {
     form.innerHTML = `
       <div class="full-width">
         <label>Primary Setting / Location</label>
-        <input type="text" id="setting" placeholder="e.g., A foggy alleyway outside a futuristic nightclub">
+        <input type="text" id="setting" placeholder="e.g., A dimly lit hallway outside a closed steel door">
       </div>
 
-      <!-- Character Counter -->
       <div>
         <label>Number of Characters</label>
         <select id="charCount" onchange="updateCharacterInputs()">
@@ -133,7 +320,6 @@ function renderFields() {
         </select>
       </div>
 
-      <!-- Object Counter -->
       <div>
         <label>Number of Key Objects</label>
         <select id="objCount" onchange="updateObjectInputs()">
@@ -147,50 +333,75 @@ function renderFields() {
       <div id="character-fields-container" class="full-width"></div>
       <div id="object-fields-container" class="full-width"></div>
 
+      <div class="full-width">
+        <label style="color: #34d399;">Objects of Collision (Solid Boundaries — Stop Movement, No Pass-Through)</label>
+        <textarea id="collisionObjects" placeholder="List solid objects that block movement (e.g., brick wall, closed wooden door, wooden table, iron railing — when a person reaches them, they stop at the object and do not go through it)"></textarea>
+      </div>
+
       <div>
-        <label>Time of Day (Lighting Mood)</label>
-        <select id="timeOfDay">
+        <label>Lighting (Time of Day / Mood)</label>
+        <select id="timeOfDay" onchange="checkCustom('timeOfDay', 'customLighting')">
           <option value="high zenith noon sunlight with crisp bright atmosphere">High Noon (Direct Overhead)</option>
           <option value="warm golden hour sunset lighting with long soft shadows">Golden Hour / Sunset</option>
           <option value="cool soft dawn morning light with gentle haze">Early Morning / Dawn</option>
           <option value="dark moody night lit by soft moonlight and ambient shadows">Night / Midnight</option>
           <option value="dramatic neon glow and moody artificial streetlights">Night (City / Artificial Lights)</option>
+          <option value="OTHER">Other / Custom Lighting...</option>
         </select>
+        <input type="text" id="customLighting" class="hidden" placeholder="Type your exact lighting setup..." style="margin-top: 8px;">
       </div>
+
       <div>
         <label>Light Source Direction</label>
         <select id="lightDirection">
           <option value="positioned directly overhead">Directly Overhead</option>
           <option value="casting from the far left of the frame">From the Left</option>
           <option value="casting from the far right of the frame">From the Right</option>
-          <option value="backlit from behind the subject creating a strong silhouette/rim light">Behind Subject (Backlit / Silhouette)</option>
+          <option value="backlit from behind the subject creating a strong silhouette/rim light">Behind Subject (Backlit / Rim Light)</option>
           <option value="angled at a 45-degree side angle">Off-Center Side Light (45 Degrees)</option>
         </select>
       </div>
+
       <div class="full-width">
-        <label>Atmosphere & Weather (Optional)</label>
-        <input type="text" id="weather" placeholder="e.g., Heavy fog, light rain, drifting steam">
+        <label>Atmosphere &amp; Weather (Optional)</label>
+        <input type="text" id="weather" placeholder="e.g., Clear air, light mist, soft dust motes">
       </div>
+
       <div class="full-width">
         <label>Visual Style Presets</label>
         <select id="styleSelect" onchange="checkCustom('styleSelect', 'customStyle')">
           <option value="Vintage 35mm film grain, cinematic anamorphic look">Vintage 35mm Film</option>
           <option value="Gritty Cyberpunk Neon Noir style, teal and magenta grade">Cyberpunk Neon Noir</option>
           <option value="Dark Fantasy cinematic aesthetic, moody volumetric mist">Dark Fantasy</option>
-          <option value="3D Stylized Animation aesthetic, vibrant lighting">3D Animated / Pixar Style</option>
+          <option value="3D Stylized Animation aesthetic, vibrant lighting">3D Animated / Stylized</option>
+          <option value="Photorealistic live-action camera footage, natural textures">Photorealistic Live Action</option>
           <option value="OTHER">Other / Custom Style...</option>
         </select>
         <input type="text" id="customStyle" class="hidden" placeholder="Type your own custom visual style here..." style="margin-top: 8px;">
+      </div>
+
+      <div class="full-width checks-section">
+        <label style="color: #cbd5e1;">Extra Survey Checkboxes</label>
+        <div class="checks-grid">
+          <label class="check-item"><input type="checkbox" id="chkSolidStop" checked> Strict solid collision (stop at object, never pass through)</label>
+          <label class="check-item"><input type="checkbox" id="chkKeepLook" checked> Lock character appearance &amp; outfit consistency</label>
+          <label class="check-item"><input type="checkbox" id="chkSingleCount" checked> Prevent doubled limbs or duplicate characters</label>
+          <label class="check-item"><input type="checkbox" id="chkCamera" onchange="syncOptionalCinemaInputs()"> Add camera angle &amp; framing</label>
+          <label class="check-item"><input type="checkbox" id="chkMood" onchange="syncOptionalCinemaInputs()"> Add emotional tone &amp; pacing</label>
+          <label class="check-item"><input type="checkbox" id="chkAudio" onchange="syncOptionalCinemaInputs()"> Add sound effects / voice notes</label>
+        </div>
+        <div id="optional-cinema-inputs"></div>
       </div>
     `;
     
     updateCharacterInputs();
     updateObjectInputs();
+    syncOptionalCinemaInputs();
 
   } else if (cat === 'music') {
     form.innerHTML = `
       <div class="full-width">
-        <label>Song Topic & Concept</label>
+        <label>Song Topic &amp; Concept</label>
         <input type="text" id="field1" placeholder="e.g., Driving through city streets late at night">
       </div>
       <div>
@@ -209,8 +420,8 @@ function renderFields() {
         <input type="text" id="field3" placeholder="e.g., Analog synths, deep bass, electric drums">
       </div>
       <div class="full-width">
-        <label>Vocal & Pacing Style</label>
-        <input type="text" id="field4" placeholder="e.g., Mid-tempo (100 BPM), soft reverb-heavy female vocals">
+        <label>Vocal &amp; Pacing Style</label>
+        <input type="text" id="field4" placeholder="e.g., Mid-tempo (100 BPM), soft reverb-heavy vocals">
       </div>
     `;
   } else if (cat === 'business') {
@@ -222,9 +433,9 @@ function renderFields() {
       <div>
         <label>Content Format</label>
         <select id="field2">
-          <option value="Story Plot & Narrative Outline">Story Plot & Narrative Outline</option>
-          <option value="Marketing Copy & Product Pitch">Marketing Copy & Product Pitch</option>
-          <option value="Meeting Agenda & Editorial Summary">Meeting Agenda & Editorial Summary</option>
+          <option value="Story Plot & Narrative Outline">Story Plot &amp; Narrative Outline</option>
+          <option value="Marketing Copy & Product Pitch">Marketing Copy &amp; Product Pitch</option>
+          <option value="Meeting Agenda & Editorial Summary">Meeting Agenda &amp; Editorial Summary</option>
         </select>
       </div>
       <div>
@@ -234,10 +445,10 @@ function renderFields() {
       <div class="full-width">
         <label>Tone of Voice</label>
         <select id="styleSelect" onchange="checkCustom('styleSelect', 'customStyle')">
-          <option value="Persuasive, authoritative, and highly professional">Professional & Authoritative</option>
-          <option value="Casual, friendly, and conversational">Casual & Conversational</option>
-          <option value="Punchy, direct, and sales-focused">Punchy & Direct (Sales Pitch)</option>
-          <option value="Suspenseful, vivid, and story-driven">Suspenseful & Narrative (Storytelling)</option>
+          <option value="Persuasive, authoritative, and highly professional">Professional &amp; Authoritative</option>
+          <option value="Casual, friendly, and conversational">Casual &amp; Conversational</option>
+          <option value="Punchy, direct, and sales-focused">Punchy &amp; Direct (Sales Pitch)</option>
+          <option value="Suspenseful, vivid, and story-driven">Suspenseful &amp; Narrative (Storytelling)</option>
           <option value="OTHER">Other / Custom Tone...</option>
         </select>
         <input type="text" id="customStyle" class="hidden" placeholder="Type your own custom tone of voice here..." style="margin-top: 8px;">
@@ -249,25 +460,31 @@ function renderFields() {
 function buildPrompt() {
   const cat = document.getElementById('category').value;
   const selStyle = document.getElementById('styleSelect')?.value;
-  const customVal = document.getElementById('customStyle')?.value;
+  const customVal = document.getElementById('customStyle')?.value?.trim();
   const activeStyle = (selStyle === 'OTHER' && customVal) ? customVal : selStyle;
 
   let result = '';
 
   if (cat === 'cinema') {
-    const setting = document.getElementById('setting')?.value || 'A detailed scene';
-    const time = document.getElementById('timeOfDay').value;
+    const setting = document.getElementById('setting')?.value.trim() || 'A detailed scene';
+    const timeSel = document.getElementById('timeOfDay').value;
+    const customLight = document.getElementById('customLighting')?.value.trim();
+    const time = (timeSel === 'OTHER' && customLight) ? customLight : timeSel;
     const dir = document.getElementById('lightDirection').value;
-    const weather = document.getElementById('weather')?.value;
-    
-    // Collect Characters (Image/Description + Action)
+    const weather = document.getElementById('weather')?.value.trim();
+    const collisionVal = document.getElementById('collisionObjects')?.value.trim();
+
     const descs = document.querySelectorAll('.char-desc');
+    const wordsList = document.querySelectorAll('.char-words');
+    const dirsList = document.querySelectorAll('.char-dir');
     const actions = document.querySelectorAll('.char-action');
     let charList = [];
 
     descs.forEach((descInput, idx) => {
       const imgRefVal = document.getElementById(`img-ref-name-${idx + 1}`)?.value;
       const descVal = descInput.value.trim();
+      const wordsVal = wordsList[idx]?.value.trim();
+      const dirVal = dirsList[idx]?.value.trim();
       const actionVal = actions[idx]?.value.trim();
 
       let charIdentity = '';
@@ -281,14 +498,14 @@ function buildPrompt() {
         charIdentity = `Character ${idx + 1}`;
       }
 
-      let charEntry = `Character ${idx + 1} [Identity: ${charIdentity}]`;
-      if (actionVal) {
-        charEntry += ` -> Action: ${actionVal}`;
-      }
-      charList.push(charEntry);
+      let parts = [`Character ${idx + 1} [Identity: ${charIdentity}]`];
+      if (dirVal) parts.push(`Direction: ${dirVal}`);
+      if (actionVal) parts.push(`Movement/Action: ${actionVal}`);
+      if (wordsVal) parts.push(`Words Spoken: ${wordsVal}`);
+
+      charList.push(parts.join(' | '));
     });
 
-    // Collect Objects
     const objInputs = document.querySelectorAll('.obj-input');
     let objList = [];
     objInputs.forEach((input, idx) => {
@@ -302,28 +519,52 @@ function buildPrompt() {
       lightingText += `, filtered through ${weather}`;
     }
 
-    // Assemble Prompt
-    result = `Cinematic shot set in ${setting}.\n`;
+    result = `Scene Setting: ${setting}.\n`;
     
     if (charList.length > 0) {
-      result += `\nCharacter Details & Actions:\n- ${charList.join('\n- ')}\n`;
+      result += `\nCharacters, Direction, Movement & Dialogue:\n- ${charList.join('\n- ')}\n`;
     }
     
     if (objList.length > 0) {
       result += `\nKey Scene Objects:\n- ${objList.join('\n- ')}\n`;
     }
 
-    result += `\nLighting & Environment: ${lightingText}.\nRendered in ${activeStyle}. High visual detail, photorealistic atmosphere, coherent composition.`;
+    if (collisionVal) {
+      const solidRule = document.getElementById('chkSolidStop')?.checked
+        ? ' (Physical Collision Rule: Solid objects — when any person reaches these objects, they stop cleanly at the boundary and never pass or clip through them.)'
+        : '';
+      result += `\nObjects of Collision:\n- ${collisionVal}${solidRule}\n`;
+    }
+
+    result += `\nLighting & Atmosphere: ${lightingText}.\nVisual Style: ${activeStyle}.`;
+
+    optionalCinemaFields.forEach(item => {
+      const el = document.getElementById(item.id);
+      if (el && el.value.trim()) {
+        result += `\n${item.label}: ${el.value.trim()}.`;
+      }
+    });
+
+    let rules = [];
+    if (document.getElementById('chkKeepLook')?.checked) {
+      rules.push('maintain exact character identity, face, and outfit consistency');
+    }
+    if (document.getElementById('chkSingleCount')?.checked) {
+      rules.push('strictly keep exact character count with natural anatomy and no doubled limbs');
+    }
+    if (rules.length > 0) {
+      result += `\nScene Constraints: ${rules.join('; ')}.`;
+    }
 
   } else if (cat === 'music') {
-    const f1 = document.getElementById('field1')?.value || 'N/A';
-    const f3 = document.getElementById('field3')?.value || 'N/A';
-    const f4 = document.getElementById('field4')?.value || 'N/A';
+    const f1 = document.getElementById('field1')?.value.trim() || 'N/A';
+    const f3 = document.getElementById('field3')?.value.trim() || 'N/A';
+    const f4 = document.getElementById('field4')?.value.trim() || 'N/A';
     result = `Create a ${activeStyle} track centered on the theme: "${f1}". Primary instrumentation includes ${f3}. Vocal/Pacing style: ${f4}. Focus on strong dynamic structure and clean production mix.`;
   } else if (cat === 'business') {
-    const f1 = document.getElementById('field1')?.value || 'N/A';
+    const f1 = document.getElementById('field1')?.value.trim() || 'N/A';
     const f2 = document.getElementById('field2')?.value || 'N/A';
-    const f3 = document.getElementById('field3')?.value || 'N/A';
+    const f3 = document.getElementById('field3')?.value.trim() || 'N/A';
     result = `Act as an expert author and strategist. Develop a comprehensive ${f2} focused on: "${f1}". Target audience: ${f3}. Tone of voice: ${activeStyle}. Organize the output into clear, actionable sections with detailed key points.`;
   }
 
@@ -332,11 +573,27 @@ function buildPrompt() {
 
 function copyPrompt() {
   const text = document.getElementById('output-box').innerText;
-  navigator.clipboard.writeText(text);
-  alert('Prompt copied to clipboard!');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const orig = btn.innerText;
+    btn.innerText = 'Copied!';
+    setTimeout(() => { btn.innerText = orig; }, 1400);
+  });
 }
 
-// Initial Render
+function clearForm() {
+  renderFields();
+  document.getElementById('output-box').innerText = 'Cleared. Fill in your details and press Enter.';
+}
+
+// Pressing Enter inside inputs or textareas (without Shift) builds the prompt immediately
+document.getElementById('promptForm').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey && e.target.type !== 'file') {
+    e.preventDefault();
+    buildPrompt();
+  }
+});
+
 renderFields();
 </script>
 
