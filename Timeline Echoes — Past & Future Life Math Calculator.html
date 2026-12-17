@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timeline Echoes — Past &amp; Future Life Math Calculator</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & CYBER-BLUE / CYAN DARK THEME
+       ===================================================================== */
+    :root {
+      --bg: #05080f;
+      --bg-card: rgba(12, 20, 36, 0.88);
+      --border: rgba(0, 242, 255, 0.2);
+      --border-strong: rgba(0, 242, 255, 0.5);
+      --cyan: #00f2ff;
+      --cyan-soft: rgba(0, 242, 255, 0.12);
+      --cyan-glow: 0 0 20px rgba(0, 242, 255, 0.32);
+      --purple: #9d6bff;
+      --purple-soft: rgba(157, 107, 255, 0.14);
+      --gold: #ffd166;
+      --gold-soft: rgba(255, 209, 102, 0.14);
+      --text: #eaf6ff;
+      --text-muted: #8fa6c2;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 242, 255, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(157, 107, 255, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* =====================================================================
+       HEADER
+       ===================================================================== */
+    header {
+      text-align: center;
+      padding: 26px 14px 22px;
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid var(--border-strong);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      box-shadow: var(--cyan-glow);
+    }
+
+    .badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4.5vw, 2.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.14;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff 10%, var(--cyan) 72%, #8be9ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: clamp(0.95rem, 2vw, 1.06rem);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* =====================================================================
+       CARDS & FORM CONTROLS
+       ===================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 24px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+    }
+
+    .card-title .accent {
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 740px) {
+      .form-grid {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: rgba(5, 8, 15, 0.88);
+      border: 1px solid rgba(0, 242, 255, 0.25);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: var(--font-sans);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 242, 255, 0.16);
+    }
+
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 10px;
+    }
+
+    /* Timeline Scale Toggle */
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 600px) {
+      .toggle-group {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .toggle-option {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .toggle-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 8, 15, 0.65);
+      transition: all 0.2s ease;
+    }
+
+    .toggle-box strong {
+      font-size: 0.94rem;
+      color: #ffffff;
+    }
+
+    .toggle-box span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .toggle-option input:checked + .toggle-box {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      box-shadow: 0 0 18px rgba(0, 242, 255, 0.18);
+    }
+
+    /* Buttons & Status Message Box */
+    .btn-row {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #00b8d4);
+      color: #021018;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 22px rgba(0, 242, 255, 0.35);
+      flex: 1 1 220px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 30px rgba(0, 242, 255, 0.55);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 13px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--cyan-soft);
+    }
+
+    .message-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 92, 122, 0.55);
+      background: rgba(255, 92, 122, 0.12);
+      color: #ffc2ce;
+      font-size: 0.9rem;
+    }
+
+    .results-hidden {
+      display: none;
+    }
+
+    /* =====================================================================
+       MATH BREAKDOWN SECTION
+       ===================================================================== */
+    .math-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .math-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .math-box {
+      background: rgba(5, 8, 15, 0.75);
+      border: 1px solid rgba(0, 242, 255, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .math-box h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text);
+    }
+
+    .chip strong {
+      color: var(--cyan);
+    }
+
+    .math-total {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .math-total .val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--cyan);
+      text-align: right;
+    }
+
+    .root-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .root-369 {
+      background: var(--gold-soft);
+      border: 1px solid rgba(255, 209, 102, 0.6);
+      color: var(--gold);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.18);
+    }
+
+    .root-standard {
+      background: var(--cyan-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--cyan);
+    }
+
+    .binary-block {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #9beeff;
+      background: rgba(0, 242, 255, 0.05);
+      border: 1px solid rgba(0, 242, 255, 0.14);
+      border-radius: 8px;
+      padding: 10px;
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    .banner-callout {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(90deg, rgba(0, 242, 255, 0.1), rgba(157, 107, 255, 0.1));
+      border: 1px solid rgba(0, 242, 255, 0.25);
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .banner-callout strong {
+      color: var(--cyan);
+    }
+
+    /* =====================================================================
+       PAST & FUTURE ERA CARDS
+       ===================================================================== */
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 24px 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-past {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid var(--border-strong);
+    }
+
+    .tag-future {
+      background: var(--purple-soft);
+      color: #cbb2ff;
+      border: 1px solid rgba(157, 107, 255, 0.45);
+    }
+
+    .eras-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 780px) {
+      .eras-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1020px) {
+      .eras-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .era-card {
+      background: rgba(6, 11, 22, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .era-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 8px 26px rgba(0, 242, 255, 0.14);
+    }
+
+    .era-card.future {
+      border-color: rgba(157, 107, 255, 0.28);
+    }
+
+    .era-card.future:hover {
+      border-color: rgba(157, 107, 255, 0.65);
+      box-shadow: 0 8px 26px rgba(157, 107, 255, 0.18);
+    }
+
+    .era-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .era-pinpoint {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--cyan);
+      line-height: 1.15;
+    }
+
+    .era-card.future .era-pinpoint {
+      color: #cbb2ff;
+    }
+
+    .era-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .era-span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .era-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+
+    .meta-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .meta-item strong {
+      color: #ffffff;
+    }
+
+    .era-section {
+      font-size: 0.85rem;
+      color: #d6e4f5;
+      line-height: 1.5;
+    }
+
+    .era-section strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cyan);
+      margin-bottom: 3px;
+      font-family: var(--font-mono);
+    }
+
+    .era-card.future .era-section strong {
+      color: #cbb2ff;
+    }
+
+    .story-vibe {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(0, 242, 255, 0.05);
+      border-left: 3px solid var(--cyan);
+      font-size: 0.84rem;
+      color: #e2f6ff;
+      font-style: italic;
+    }
+
+    .era-card.future .story-vibe {
+      background: rgba(157, 107, 255, 0.07);
+      border-left-color: var(--purple);
+      color: #eee5ff;
+    }
+
+    /* =====================================================================
+       BONUS COMPARISON DRAWER
+       ===================================================================== */
+    .drawer-toggle {
+      width: 100%;
+      background: rgba(5, 8, 15, 0.75);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      text-align: left;
+    }
+
+    .drawer-toggle:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    .drawer-content {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .drawer-content.open {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      min-width: 580px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    th {
+      color: var(--cyan);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(0, 242, 255, 0.06);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      padding: 18px 12px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header>
+      <div class="badge"><span class="dot"></span> Interactive Math &amp; Storytelling Toy</div>
+      <h1>Timeline Echoes — Past &amp; Future Life Math Calculator</h1>
+      <p class="subtitle">
+        Divide human history into <strong>R</strong> past and future sections based on your name's reduced digital root (1–9), birth year, and shifting lifespans.
+      </p>
+    </header>
+
+    <!-- Feature 1: Inputs -->
+    <section class="card" aria-label="Calculator Inputs">
+      <div class="card-header">
+        <h2 class="card-title"><span class="accent">01</span> Inputs &amp; Timeline Scale</h2>
+        <div id="headerRootBadge" class="root-pill root-standard" style="display: none;"></div>
+      </div>
+
+      <form id="calculatorForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="nameInput">Name</label>
+            <input
+              type="text"
+              id="nameInput"
+              placeholder="Alex"
+              maxlength="80"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="field">
+            <label>Birth Date (Month / Day / Year)</label>
+            <div class="date-row">
+              <input type="number" id="birthMonth" placeholder="01" min="1" max="12" aria-label="Birth Month" />
+              <input type="number" id="birthDay" placeholder="01" min="1" max="31" aria-label="Birth Day" />
+              <input type="number" id="birthYear" placeholder="1990" min="1" max="4000" aria-label="Birth Year" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 18px;">
+          <label>Timeline Scale</label>
+          <div class="toggle-group">
+            <label class="toggle-option">
+              <input type="radio" name="timelineScale" value="civilization" checked />
+              <div class="toggle-box">
+                <strong>Human Civilization (~10,000 BCE)</strong>
+                <span>Start Year: -10,000 (10,000 BCE)</span>
+              </div>
+            </label>
+
+            <label class="toggle-option">
+              <input type="radio" name="timelineScale" value="sapiens" />
+              <div class="toggle-box">
+                <strong>Deep Homo sapiens (~300,000 BCE)</strong>
+                <span>Start Year: -300,000 (300,000 BCE)</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">Calculate Timeline Echoes</button>
+          <button type="button" id="resetBtn" class="btn-secondary">Reset</button>
+        </div>
+
+        <!-- Inline status / validation box (never uses alert/confirm) -->
+        <div id="statusBox" class="message-box" role="alert"></div>
+      </form>
+    </section>
+
+    <!-- Results Section -->
+    <div id="resultsContainer" class="results-hidden">
+      <!-- Feature 2: Math Breakdown -->
+      <section class="card" aria-label="Math Breakdown">
+        <div class="card-header">
+          <h2 class="card-title"><span class="accent">02</span> Math Breakdown</h2>
+          <div id="resonanceBadge"></div>
+        </div>
+
+        <div class="math-grid">
+          <div class="math-box">
+            <h3>A=1..Z=26 Letter Sum &amp; Name Root (R)</h3>
+            <div id="letterChips" class="pill-wrap"></div>
+            <div class="math-total">
+              <span>Letter Sum &rarr; Name Root R</span>
+              <span id="nameRootSummary" class="val">-</span>
+            </div>
+          </div>
+
+          <div class="math-box">
+            <h3>Birth Date Digit Sum</h3>
+            <div id="dateChips" class="pill-wrap"></div>
+            <div class="math-total">
+              <span>Date Digits Sum</span>
+              <span id="dateSumSummary" class="val">-</span>
+            </div>
+          </div>
+
+          <div class="math-box">
+            <h3>Combined Sum &amp; Digital Root Reduction</h3>
+            <div id="combinedReductionSteps" style="font-family: var(--font-mono); font-size: 0.86rem; color: #dbeafe; line-height: 1.7;"></div>
+            <div class="math-total">
+              <span>Combined Digital Root</span>
+              <span id="combinedRootSummary" class="val">-</span>
+            </div>
+          </div>
+
+          <div class="math-box">
+            <h3>Binary Representation &amp; Count of 1s Reduced</h3>
+            <div id="binaryStream" class="binary-block"></div>
+            <div class="math-total">
+              <span>Count of 1s &rarr; Reduced Root</span>
+              <span id="binaryOnesSummary" class="val">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="sectionDivisionBanner" class="banner-callout"></div>
+      </section>
+
+      <!-- Feature 3: Dynamic Section Division by Name Root R -->
+      <section class="card" aria-label="Past and Future Timeline Sections">
+        <div class="card-header">
+          <h2 class="card-title"><span class="accent">03</span> Past &amp; Future Sections (Divided by R)</h2>
+          <span id="sectionMetaLabel" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);"></span>
+        </div>
+
+        <div class="section-heading">
+          <span class="section-tag tag-past">Past Sections</span>
+          <span id="pastHeadingText"></span>
+        </div>
+        <div id="pastSectionsGrid" class="eras-grid"></div>
+
+        <div class="section-heading" style="margin-top: 28px;">
+          <span class="section-tag tag-future">Future Sections</span>
+          <span id="futureHeadingText"></span>
+        </div>
+        <div id="futureSectionsGrid" class="eras-grid"></div>
+      </section>
+
+      <!-- Feature 4: Bonus Comparison Drawer -->
+      <section class="card" aria-label="Bonus Comparison Drawer">
+        <button type="button" id="comparisonToggle" class="drawer-toggle" aria-expanded="false">
+          <span>04 — Bonus Comparison: Future &minus; Past (Total Years Apart) &amp; Future + Past (Cancelling Sum)</span>
+          <span id="comparisonArrow" style="font-family: var(--font-mono); color: var(--cyan);">+ Open</span>
+        </button>
+
+        <div id="comparisonContent" class="drawer-content">
+          <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+            Each row pairs a future pinpoint year with its corresponding past pinpoint year (BCE years treated as negative numbers):
+            <strong style="color: var(--cyan);">Future &minus; Past</strong> shows total years separating the two echoes, while
+            <strong style="color: var(--cyan);">Future + Past</strong> shows their signed cancelling sum.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Section #</th>
+                  <th>Past Pinpoint</th>
+                  <th>Future Pinpoint</th>
+                  <th>Future &minus; Past</th>
+                  <th>Future + Past</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Timeline Echoes — A playful numerical &amp; storytelling thought experiment for entertainment.
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       HISTORICAL & SPECULATIVE SCI-FI ERA SNAPSHOTS
+       ===================================================================== */
+    const ERA_SNAPSHOTS = [
+      {
+        min: -500000,
+        max: -200000,
+        name: "Early Homo sapiens Dawn",
+        figures: "Early modern human bands in Africa, flint-knappers, and first ochre users.",
+        vibe: "Tracking migratory herds beneath wide savanna stars and shaping crisp stone tools beside evening embers."
+      },
+      {
+        min: -199999,
+        max: -100000,
+        name: "Middle Paleolithic Coastal & Inland Pioneers",
+        figures: "Shell-gatherers, bone-tool makers, and early groups expanding across warm river valleys and coastlines.",
+        vibe: "Collecting iridescent shells along tidal rocks and passing down oral maps of springs and seasons."
+      },
+      {
+        min: -99999,
+        max: -35000,
+        name: "Ice Age Voyagers & Early Symbol Makers",
+        figures: "Long-range scouts, ivory carvers, and early cave-wall artists across shifting glacial climates.",
+        vibe: "Navigating frosty valleys by landmark peaks and leaving hand stencils inside sheltered limestone caves."
+      },
+      {
+        min: -34999,
+        max: -11500,
+        name: "Upper Paleolithic Cave Art & Bone Flutes",
+        figures: "Painters of Chauvet and Lascaux, carved bone-flute players, and nomadic hunting-gathering clans.",
+        vibe: "Sketching running wild horses in red ochre by oil-lamp light while winter winds howl outside."
+      },
+      {
+        min: -11499,
+        max: -7500,
+        name: "Göbekli Tepe & First Wild-Grain Cultivators",
+        figures: "Carvers of Göbekli Tepe's T-shaped stone pillars and early Fertile Crescent grain harvesters.",
+        vibe: "Helping raise a towering carved limestone pillar on a windy hilltop as wild wheat begins to gather into settlements."
+      },
+      {
+        min: -7499,
+        max: -4200,
+        name: "Çatalhöyük & Early Farming Villages",
+        figures: "Mudbrick-town artisans of Çatalhöyük, early Nile and Mesopotamian farmers, and early copper/obsidian traders.",
+        vibe: "Moving across interconnected mudbrick rooftops with painted clay bowls and volcanic obsidian blades."
+      },
+      {
+        min: -4199,
+        max: -2500,
+        name: "First Cities, Megaliths & Early Writing",
+        figures: "Sumerian cuneiform scribes of Uruk, early Egyptian dynasties, and Atlantic stone-circle builders.",
+        vibe: "Pressing wedge marks into soft clay tablets to record grain stores while new brick walls rise above the plains."
+      },
+      {
+        min: -2499,
+        max: -1550,
+        name: "Pyramid Builders & Old Bronze Kingdoms",
+        figures: "Imhotep and pyramid architects, Sargon of Akkad, Hammurabi, and Indus Valley city builders.",
+        vibe: "Watching river barges haul dressed stone and cedar timber toward bright monumental plazas."
+      },
+      {
+        min: -1549,
+        max: -1050,
+        name: "Late Bronze Age — Pharaohs, Hittites & Mariners",
+        figures: "Tutankhamun, Akhenaten, Nefertiti, Ramesses II, Hittite kings, and Bronze Age sea traders.",
+        vibe: "Drafting royal correspondence on clay tablets, painting temple murals, or sailing copper ingots across blue seas."
+      },
+      {
+        min: -1049,
+        max: -450,
+        name: "Iron Age & Classical Thinkers",
+        figures: "Cyrus the Great, Confucius, Siddhartha Gautama, Phoenician navigators, and early Greek philosophers.",
+        vibe: "Debating ethics and cosmology in lantern-lit courtyards or steering ships by night constellations."
+      },
+      {
+        min: -449,
+        max: -1,
+        name: "Classical Antiquity & Hellenistic Worlds",
+        figures: "Plato, Aristotle, Alexander the Great, Qin Shi Huang, Cleopatra VII, and Roman republic engineers.",
+        vibe: "Tracing geometric diagrams in sand, reading scrolls in bustling libraries, or walking paved stone roads."
+      },
+      {
+        min: 0,
+        max: 600,
+        name: "Imperial Crossroads & Silk Road",
+        figures: "Roman builders, Han Dynasty innovators, Hypatia of Alexandria, and Mayan sky-watchers.",
+        vibe: "Guiding silk and spice caravans between oasis cities while logging planetary cycles in stone observatories."
+      },
+      {
+        min: 601,
+        max: 1450,
+        name: "Medieval Scholars, Builders & Voyagers",
+        figures: "Al-Khwarizmi, Ibn Battuta, Mansa Musa, Marco Polo, Murasaki Shikibu, and cathedral masons.",
+        vibe: "Calibrating brass astrolabes, illuminating manuscripts, or trading across bustling harbor markets."
+      },
+      {
+        min: 1451,
+        max: 1760,
+        name: "Renaissance Workshops & Ocean Horizons",
+        figures: "Leonardo da Vinci, Johannes Gutenberg, Galileo Galilei, Shakespeare, and global navigators.",
+        vibe: "Setting movable metal type, peering through a brass telescope, or sketching bold inventions in ink."
+      },
+      {
+        min: 1761,
+        max: 1945,
+        name: "Industrial & Electric Transformation",
+        figures: "Ada Lovelace, Nikola Tesla, Marie Curie, Albert Einstein, and early flight pioneers.",
+        vibe: "Testing copper coils and early calculating engines as electric lamps begin to light up city streets."
+      },
+      {
+        min: 1946,
+        max: 2150,
+        name: "Digital Networks & Orbital First Steps",
+        figures: "Spaceflight engineers, computer scientists, ecological restorers, and global storytellers.",
+        vibe: "Connecting worldwide digital networks while humanity builds its first permanent habitats above Earth."
+      },
+      {
+        min: 2151,
+        max: 4500,
+        name: "Bio-Arcologies & Extended Lifespans",
+        figures: "Living-city architects, longevity researchers, ocean stewards, and orbital habitat designers.",
+        vibe: "Living inside sunlit sky-gardens woven with botanical glass while centuries feel more like chapters than limits."
+      },
+      {
+        min: 4501,
+        max: 9500,
+        name: "Interstellar Seedships & Deep Archives",
+        figures: "Starlight navigators, terraforming ecologists, and keepers of multi-millennial human memory.",
+        vibe: "Charting luminous routes between star clusters while carrying ancient music and stories from home."
+      },
+      {
+        min: 9501,
+        max: 1000000,
+        name: "Deep-Time Cosmic Horizon",
+        figures: "Galactic cartographers, stellar historians, and builders of enduring deep-time libraries.",
+        vibe: "Looking out across a vast star-lit horizon where early stone carvings and far-future beacons echo together."
+      }
+    ];
+
+    /* =====================================================================
+       HELPER MATH & FORMATTING FUNCTIONS
+       ===================================================================== */
+
+    /**
+     * Reduces any non-negative integer to a single digital root (1..9).
+     * Returns { root, steps } where steps is an array of human-readable strings.
+     */
+    function reduceToDigitalRoot(value) {
+      let current = Math.abs(Math.trunc(value));
+      if (current === 0) {
+        return { root: 9, steps: ["0 -> 9"] };
+      }
+      const steps = [String(current)];
+      while (current >= 10) {
+        const digits = String(current).split("").map(Number);
+        const sum = digits.reduce((acc, d) => acc + d, 0);
+        steps.push(`${digits.join(" + ")} = ${sum}`);
+        current = sum;
+      }
+      return { root: current, steps };
+    }
+
+    /**
+     * Formats a year number into readable BCE / CE notation.
+     */
+    function formatYear(yearValue) {
+      const rounded = Math.round(yearValue);
+      if (rounded < 0) {
+        return `${Math.abs(rounded).toLocaleString()} BCE`;
+      }
+      return `${rounded.toLocaleString()} CE`;
+    }
+
+    /**
+     * Formats a signed integer with commas.
+     */
+    function formatSignedInt(num) {
+      const rounded = Math.round(num);
+      if (rounded < 0) {
+        return `-${Math.abs(rounded).toLocaleString()}`;
+      }
+      return rounded.toLocaleString();
+    }
+
+    /**
+     * Finds the matching era snapshot for any rounded year.
+     */
+    function getEraSnapshot(yearValue) {
+      const y = Math.round(yearValue);
+      for (let i = 0; i < ERA_SNAPSHOTS.length; i++) {
+        if (y >= ERA_SNAPSHOTS[i].min && y <= ERA_SNAPSHOTS[i].max) {
+          return ERA_SNAPSHOTS[i];
+        }
+      }
+      return ERA_SNAPSHOTS[ERA_SNAPSHOTS.length - 1];
+    }
+
+    /**
+     * Builds R past lifespans stepping cleanly: 25, 30, 35, 40, 45...
+     */
+    function getPastLifespans(count) {
+      const lifespans = [];
+      for (let i = 0; i < count; i++) {
+        lifespans.push(25 + i * 5);
+      }
+      return lifespans;
+    }
+
+    /**
+     * Builds R future lifespans stepping by +20 starting at 120: 120, 140, 160, 180, 200...
+     */
+    function getFutureLifespans(count) {
+      const lifespans = [];
+      for (let i = 0; i < count; i++) {
+        lifespans.push(120 + i * 20);
+      }
+      return lifespans;
+    }
+
+    /**
+     * Renders an individual era card for past or future sections.
+     */
+    function renderSectionCard(entry, isFuture) {
+      const era = getEraSnapshot(entry.pinpoint);
+      return `
+        <article class="era-card ${isFuture ? "future" : ""}">
+          <div class="era-label">
+            <span>${entry.label}</span>
+            <span>${entry.lifespan} yr lifespan</span>
+          </div>
+          <div class="era-pinpoint">${formatYear(entry.pinpoint)}</div>
+          <div class="era-name">${era.name}</div>
+          <div class="era-span">Span: ${formatYear(entry.startYear)} &ndash; ${formatYear(entry.endYear)}</div>
+          <div class="era-meta">
+            <div class="meta-item">
+              <span>Lifespan</span>
+              <strong>${entry.lifespan} yrs</strong>
+            </div>
+            <div class="meta-item">
+              <span>Offset</span>
+              <strong>+${entry.offset.toFixed(1)} yrs</strong>
+            </div>
+          </div>
+          <div class="era-section">
+            <strong>Era Snapshot</strong>
+            ${era.figures}
+          </div>
+          <div class="story-vibe">
+            &ldquo;${era.vibe}&rdquo;
+          </div>
+        </article>
+      `;
+    }
+
+    function showMessage(msg) {
+      const box = document.getElementById("statusBox");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function clearMessage() {
+      const box = document.getElementById("statusBox");
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    /* =====================================================================
+       MAIN CALCULATION ENGINE
+       ===================================================================== */
+    function runCalculation(event) {
+      if (event) event.preventDefault();
+      clearMessage();
+
+      try {
+        const rawName = document.getElementById("nameInput").value.trim();
+        const month = parseInt(document.getElementById("birthMonth").value, 10);
+        const day = parseInt(document.getElementById("birthDay").value, 10);
+        const birthYear = parseInt(document.getElementById("birthYear").value, 10);
+        const scaleRadio = document.querySelector('input[name="timelineScale"]:checked');
+        const scale = scaleRadio ? scaleRadio.value : "civilization";
+
+        if (!rawName) {
+          showMessage("Please enter a name to calculate your timeline.");
+          return;
+        }
+
+        const letters = rawName.toUpperCase().replace(/[^A-Z]/g, "").split("");
+        if (letters.length === 0) {
+          showMessage("Please enter at least one alphabetic letter (A–Z) in the name.");
+          return;
+        }
+
+        if (
+          Number.isNaN(month) || month < 1 || month > 12 ||
+          Number.isNaN(day) || day < 1 || day > 31 ||
+          Number.isNaN(birthYear) || birthYear < 1 || birthYear > 4000
+        ) {
+          showMessage("Please enter a valid birth date (Month 1–12, Day 1–31, Year 1–4000).");
+          return;
+        }
+
+        // 1. A=1..Z=26 Letter Sum & Name Digital Root R (1..9)
+        let letterSum = 0;
+        const letterChipsHtml = letters.map((ch) => {
+          const val = ch.charCodeAt(0) - 64;
+          letterSum += val;
+          return `<span class="chip">${ch}=<strong>${val}</strong></span>`;
+        }).join("");
+
+        const nameRootCalc = reduceToDigitalRoot(letterSum);
+        const R = nameRootCalc.root; // Always 1..9
+
+        const is369 = (R === 3 || R === 6 || R === 9);
+        const headerBadge = document.getElementById("headerRootBadge");
+        headerBadge.style.display = "inline-flex";
+        headerBadge.className = `root-pill ${is369 ? "root-369" : "root-standard"}`;
+        headerBadge.textContent = is369
+          ? `Name Root R = ${R} (3-6-9 Resonance • ${R} Sections)`
+          : `Name Root R = ${R} (${R} Past & ${R} Future Sections)`;
+
+        const resBadge = document.getElementById("resonanceBadge");
+        resBadge.innerHTML = is369
+          ? `<span class="root-pill root-369">3-6-9 Resonance Highlighted (R = ${R})</span>`
+          : `<span class="root-pill root-standard">Name Root R = ${R}</span>`;
+
+        document.getElementById("letterChips").innerHTML = letterChipsHtml;
+        document.getElementById("nameRootSummary").textContent = `${letterSum} -> R = ${R}`;
+
+        // 2. Birth Date Digit Sum
+        const dateDigitsStr = `${month}${day}${birthYear}`;
+        const dateDigits = dateDigitsStr.split("").map(Number);
+        const dateDigitSum = dateDigits.reduce((acc, d) => acc + d, 0);
+
+        document.getElementById("dateChips").innerHTML = dateDigits
+          .map((d) => `<span class="chip"><strong>${d}</strong></span>`)
+          .join("");
+        document.getElementById("dateSumSummary").textContent = `${dateDigits.join("+")} = ${dateDigitSum}`;
+
+        // 3. Combined Sum & Digital Root Reduction
+        const combinedSum = letterSum + dateDigitSum;
+        const combinedRootCalc = reduceToDigitalRoot(combinedSum);
+        const combinedIs369 = (combinedRootCalc.root === 3 || combinedRootCalc.root === 6 || combinedRootCalc.root === 9);
+
+        document.getElementById("combinedReductionSteps").innerHTML = `
+          <div>Letter Sum (${letterSum}) + Date Digit Sum (${dateDigitSum}) = <strong>${combinedSum}</strong></div>
+          <div>Steps: ${combinedRootCalc.steps.join(" &rarr; ")}</div>
+        `;
+        document.getElementById("combinedRootSummary").innerHTML = combinedIs369
+          ? `<span style="color: var(--gold);">${combinedRootCalc.root} (3-6-9)</span>`
+          : `${combinedRootCalc.root}`;
+
+        // 4. Binary Representation & Count of 1s Reduced
+        const nameBinaryParts = letters.map((ch) => (ch.charCodeAt(0) - 64).toString(2));
+        const dateBinaryStr = `${month.toString(2)} ${day.toString(2)} ${birthYear.toString(2)}`;
+        const fullBinaryStream = `${nameBinaryParts.join(" ")} | ${dateBinaryStr}`;
+        const onesCount = (fullBinaryStream.match(/1/g) || []).length;
+        const onesRootCalc = reduceToDigitalRoot(onesCount);
+
+        document.getElementById("binaryStream").textContent = fullBinaryStream;
+        document.getElementById("binaryOnesSummary").textContent =
+          `${onesCount} ones -> ${onesRootCalc.steps.join("->")}`;
+
+        // 5. Dynamic Section Division by Name Root R
+        const startYear = scale === "sapiens" ? -300000 : -10000;
+        const scaleTitle = scale === "sapiens"
+          ? "Deep Homo sapiens (~300,000 BCE)"
+          : "Human Civilization (~10,000 BCE)";
+
+        const totalYearlySpan = birthYear - startYear;
+        const sectionYears = totalYearlySpan / R;
+
+        document.getElementById("sectionDivisionBanner").innerHTML =
+          `<strong>${rawName}</strong> has Name Root <strong>R = ${R}</strong>. Dividing the <strong>${totalYearlySpan.toLocaleString()}-year</strong> span from <strong>${formatYear(startYear)}</strong> to <strong>${formatYear(birthYear)}</strong> by <strong>R = ${R}</strong> creates sections of <strong>${sectionYears.toLocaleString(undefined, { maximumFractionDigits: 1 })} years</strong> each, generating <strong>${R} past</strong> and <strong>${R} future</strong> sections on the <strong>${scaleTitle}</strong> scale.`;
+
+        document.getElementById("sectionMetaLabel").textContent =
+          `R = ${R} • ${sectionYears.toLocaleString(undefined, { maximumFractionDigits: 1 })} yrs / section`;
+
+        const pastLifespans = getPastLifespans(R);
+        const futureLifespans = getFutureLifespans(R);
+
+        document.getElementById("pastHeadingText").textContent =
+          `${R} Sections • Lifespans: ${pastLifespans.join(", ")} yrs`;
+        document.getElementById("futureHeadingText").textContent =
+          `${R} Sections • Lifespans: ${futureLifespans.join(", ")} yrs`;
+
+        const pastEntries = pastLifespans.map((ls, idx) => {
+          const sStart = startYear + idx * sectionYears;
+          const sEnd = startYear + (idx + 1) * sectionYears;
+          const offset = birthYear * (ls / 100);
+          const pinpoint = sStart + offset;
+          return {
+            label: `Past ${idx + 1} of ${R}`,
+            startYear: sStart,
+            endYear: sEnd,
+            lifespan: ls,
+            offset,
+            pinpoint
+          };
+        });
+
+        const futureEntries = futureLifespans.map((ls, idx) => {
+          const sStart = birthYear + idx * sectionYears;
+          const sEnd = birthYear + (idx + 1) * sectionYears;
+          const offset = birthYear * (ls / 100);
+          const pinpoint = sStart + offset;
+          return {
+            label: `Future ${idx + 1} of ${R}`,
+            startYear: sStart,
+            endYear: sEnd,
+            lifespan: ls,
+            offset,
+            pinpoint
+          };
+        });
+
+        document.getElementById("pastSectionsGrid").innerHTML = pastEntries
+          .map((item) => renderSectionCard(item, false))
+          .join("");
+
+        document.getElementById("futureSectionsGrid").innerHTML = futureEntries
+          .map((item) => renderSectionCard(item, true))
+          .join("");
+
+        // 6. Bonus Comparison Table (Future - Past and Future + Past)
+        document.getElementById("comparisonTableBody").innerHTML = pastEntries.map((pastItem, idx) => {
+          const futItem = futureEntries[idx];
+          const futureMinusPast = futItem.pinpoint - pastItem.pinpoint;
+          const futurePlusPast = futItem.pinpoint + pastItem.pinpoint;
+          return `
+            <tr>
+              <td style="color:#ffffff; font-weight:700;">Section ${idx + 1} of ${R}</td>
+              <td style="color:var(--cyan);">${formatYear(pastItem.pinpoint)}</td>
+              <td style="color:#cbb2ff;">${formatYear(futItem.pinpoint)}</td>
+              <td><strong>${Math.round(futureMinusPast).toLocaleString()} yrs</strong></td>
+              <td>${formatSignedInt(futurePlusPast)} <span style="color:var(--text-muted); font-size:0.75rem;">(${formatYear(futurePlusPast)})</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        const resultsEl = document.getElementById("resultsContainer");
+        resultsEl.classList.remove("results-hidden");
+      } catch (err) {
+        showMessage("Something went wrong while calculating the timeline. Please check your inputs and try again.");
+      }
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    document.getElementById("calculatorForm").addEventListener("submit", runCalculation);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("calculatorForm").reset();
+      document.getElementById("resultsContainer").classList.add("results-hidden");
+      document.getElementById("headerRootBadge").style.display = "none";
+      clearMessage();
+    });
+
+    document.querySelectorAll('input[name="timelineScale"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!document.getElementById("resultsContainer").classList.contains("results-hidden")) {
+          runCalculation();
+        }
+      });
+    });
+
+    document.getElementById("comparisonToggle").addEventListener("click", () => {
+      const content = document.getElementById("comparisonContent");
+      const toggle = document.getElementById("comparisonToggle");
+      const arrow = document.getElementById("comparisonArrow");
+      const open = content.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+      arrow.textContent = open ? "- Close" : "+ Open";
+    });
+  </script>
+</body>
+</html>
