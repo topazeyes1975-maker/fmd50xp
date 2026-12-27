@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Vacancy Calculator (291 Rooms)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 380px;
+        }
+        h2 {
+            margin: 0 0 0.25rem 0;
+            text-align: center;
+            color: #2c3e50;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 1.5rem;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #555;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 0.85rem;
+            font-size: 1.25rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: center;
+        }
+        input[type="number"]:focus {
+            border-color: #3498db;
+        }
+        .results {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            text-align: center;
+        }
+        .stat-box {
+            flex: 1;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 0.25rem;
+        }
+        .stat-sub {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 0.2rem;
+        }
+        .vacancy {
+            color: #e67e22;
+        }
+        .occupancy {
+            color: #27ae60;
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            min-height: 1.2em;
+            text-align: center;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: #e67e22;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 1.25rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #27ae60;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Hotel Vacancy</h2>
+    <div class="subtitle">Total Capacity: 291 Rooms</div>
+
+    <div class="input-group">
+        <label for="roomsLeft">Rooms Left (Vacant)</label>
+        <input type="number" id="roomsLeft" placeholder="Enter rooms left..." min="0" max="291" oninput="calculate()" autofocus>
+    </div>
+
+    <div class="error" id="errorMsg"></div>
+
+    <div class="results">
+        <div class="stat-box">
+            <div class="stat-label">Vacancy</div>
+            <div class="stat-value vacancy" id="vacancyPct">0%</div>
+            <div class="stat-sub" id="vacantCount">0 rooms</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Occupancy</div>
+            <div class="stat-value occupancy" id="occupancyPct">0%</div>
+            <div class="stat-sub" id="occupiedCount">0 rooms</div>
+        </div>
+    </div>
+
+    <div class="progress-bar" title="Green = Occupied, Orange = Vacant">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
+
+<script>
+    const TOTAL_ROOMS = 291;
+    const leftInput = document.getElementById('roomsLeft');
+    const vacancyDisplay = document.getElementById('vacancyPct');
+    const occupancyDisplay = document.getElementById('occupancyPct');
+    const vacantCount = document.getElementById('vacantCount');
+    const occupiedCount = document.getElementById('occupiedCount');
+    const errorMsg = document.getElementById('errorMsg');
+    const progressFill = document.getElementById('progressFill');
+
+    function calculate() {
+        const left = parseFloat(leftInput.value);
+        errorMsg.textContent = '';
+
+        if (isNaN(left)) {
+            vacancyDisplay.textContent = '0%';
+            occupancyDisplay.textContent = '0%';
+            vacantCount.textContent = '0 rooms';
+            occupiedCount.textContent = '0 rooms';
+            progressFill.style.width = '0%';
+            return;
+        }
+
+        if (left < 0) {
+            errorMsg.textContent = 'Rooms left cannot be negative.';
+            return;
+        }
+
+        if (left > TOTAL_ROOMS) {
+            errorMsg.textContent = `Rooms left cannot exceed ${TOTAL_ROOMS}.`;
+            return;
+        }
+
+        const occupied = TOTAL_ROOMS - left;
+        const vacancy = (left / TOTAL_ROOMS) * 100;
+        const occupancy = (occupied / TOTAL_ROOMS) * 100;
+
+        vacancyDisplay.textContent = vacancy.toFixed(1) + '%';
+        occupancyDisplay.textContent = occupancy.toFixed(1) + '%';
+        vacantCount.textContent = `${left} room${left === 1 ? '' : 's'}`;
+        occupiedCount.textContent = `${occupied} room${occupied === 1 ? '' : 's'}`;
+        progressFill.style.width = occupancy + '%';
+    }
+</script>
+
+</body>
+</html>
