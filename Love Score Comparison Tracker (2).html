@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>David vs. Matt — Love Score Tracker</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            david: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              200: '#fecdd3',
+              300: '#fda4af',
+              400: '#fb7185',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            },
+            matt: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #fff5f5 0%, #f8fafc 50%, #f0fdfa 100%);
+      min-height: 100vh;
+    }
+
+    /* Smooth tap feedback */
+    .tap-btn {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+      }
+      15% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      85% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -8px);
+      }
+    }
+    .toast-animate {
+      animation: slideUpFade 2.6s ease forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 pt-4 sm:pt-8">
+    <!-- Header -->
+    <header class="text-center mb-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 shadow-sm border border-slate-200/80 text-xs font-semibold text-slate-500 mb-2">
+        <span>💌 Personal Scorecard</span>
+        <span class="text-slate-300">•</span>
+        <span id="entry-count-badge">25 entries</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        <span class="text-david-600">David</span>
+        <span class="text-slate-400 font-light mx-1.5 sm:mx-2">vs.</span>
+        <span class="text-matt-600">Matt</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">
+        Tap <strong>+1 Win</strong> or <strong>−1 Bad</strong> to score (negatives allowed!), tap any text to edit, and tap Save.
+      </p>
+    </header>
+
+    <!-- Sticky Scoreboard & Love Meter -->
+    <section
+      aria-label="Live Scoreboard"
+      class="sticky top-2 z-30 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-200/60 border border-slate-200/80 p-3 sm:p-5 mb-5"
+    >
+      <!-- Score Numbers Row -->
+      <div class="grid grid-cols-3 items-center gap-2 mb-3">
+        <!-- David Total -->
+        <div class="bg-david-50 border border-david-200/80 rounded-xl p-2.5 sm:p-3 text-center">
+          <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-david-600">
+            David
+          </div>
+          <div id="david-total-score" class="text-2xl sm:text-4xl font-extrabold text-david-700 leading-tight">
+            0
+          </div>
+        </div>
+
+        <!-- Center Status / Leader -->
+        <div class="text-center px-1">
+          <div id="leader-badge" class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 mb-1">
+            All Tied Up
+          </div>
+          <div id="last-saved-label" class="text-[10px] sm:text-[11px] text-slate-400">
+            Not saved yet
+          </div>
+        </div>
+
+        <!-- Matt Total -->
+        <div class="bg-matt-50 border border-matt-200/80 rounded-xl p-2.5 sm:p-3 text-center">
+          <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-matt-600">
+            Matt
+          </div>
+          <div id="matt-total-score" class="text-2xl sm:text-4xl font-extrabold text-matt-700 leading-tight">
+            0
+          </div>
+        </div>
+      </div>
+
+      <!-- Love Meter Tug-of-War Bar -->
+      <div class="relative w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200/70 mb-3">
+        <div
+          id="meter-david"
+          class="h-full bg-gradient-to-r from-david-500 to-rose-400 transition-all duration-300"
+          style="width: 50%;"
+        ></div>
+        <div
+          id="meter-matt"
+          class="h-full bg-gradient-to-r from-teal-400 to-matt-500 transition-all duration-300"
+          style="width: 50%;"
+        ></div>
+        <!-- Center tick -->
+        <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white/80 -translate-x-1/2"></div>
+      </div>
+
+      <!-- Primary Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button
+            id="save-btn"
+            type="button"
+            class="tap-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Tap to Save</span>
+          </button>
+
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none pl-1">
+            <input
+              id="autosave-toggle"
+              type="checkbox"
+              class="w-4 h-4 rounded border-slate-300 text-rose-500 focus:ring-rose-400"
+            />
+            <span>Auto-save</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button
+            id="open-add-btn"
+            type="button"
+            class="tap-btn inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer"
+          >
+            <span>+ Add Row</span>
+          </button>
+          <button
+            id="export-btn"
+            type="button"
+            class="tap-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+          >
+            Export
+          </button>
+          <button
+            id="reset-btn"
+            type="button"
+            class="tap-btn px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 text-xs font-medium cursor-pointer"
+            title="Reset to default 25 entries"
+          >
+            Reset to Default 25
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Add New Row Card -->
+    <section
+      id="add-row-panel"
+      class="hidden bg-white rounded-2xl shadow-md border border-slate-200/80 p-4 mb-5"
+    >
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-slate-800">Add New Comparison Entry</h2>
+        <button
+          id="close-add-btn"
+          type="button"
+          class="text-xs text-slate-400 hover:text-slate-600 font-medium px-2 py-1 cursor-pointer"
+        >
+          Close ✕
+        </button>
+      </div>
+      <form id="add-row-form" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-david-text" class="block text-xs font-semibold text-david-700 mb-1">
+              David's Entry
+            </label>
+            <input
+              id="new-david-text"
+              type="text"
+              required
+              placeholder="e.g., 13 show up"
+              class="w-full px-3 py-2.5 rounded-xl border border-david-200 bg-david-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-david-400"
+            />
+          </div>
+          <div>
+            <label for="new-matt-text" class="block text-xs font-semibold text-matt-700 mb-1">
+              Matt's Entry
+            </label>
+            <input
+              id="new-matt-text"
+              type="text"
+              required
+              placeholder="e.g., 2 show up"
+              class="w-full px-3 py-2.5 rounded-xl border border-matt-200 bg-matt-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-matt-400"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-category" class="block text-xs font-semibold text-slate-600 mb-1">
+              Optional Label / Note
+            </label>
+            <input
+              id="new-category"
+              type="text"
+              placeholder="e.g., Effort, Gifts, Inside Joke..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+            />
+          </div>
+          <div>
+            <label for="new-initial-score" class="block text-xs font-semibold text-slate-600 mb-1">
+              Initial Point Winner
+            </label>
+            <select
+              id="new-initial-score"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-300"
+            >
+              <option value="none">Neutral / Tie (0 pts)</option>
+              <option value="david-pos">David (+1 pt)</option>
+              <option value="david-neg">David (−1 pt Bad)</option>
+              <option value="matt-pos">Matt (+1 pt)</option>
+              <option value="matt-neg">Matt (−1 pt Bad)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="submit"
+            class="tap-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-david-500 to-rose-500 hover:from-david-600 hover:to-rose-600 text-white text-sm font-semibold shadow-sm cursor-pointer"
+          >
+            Add Entry
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+      <div class="relative flex-1 max-w-sm">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Filter entries..."
+          class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 shadow-sm"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500 flex-wrap">
+        <button data-filter="all" class="filter-pill px-2.5 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer">All</button>
+        <button data-filter="david-lead" class="filter-pill px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-david-700 hover:bg-david-50 cursor-pointer">David Leads</button>
+        <button data-filter="matt-lead" class="filter-pill px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-matt-700 hover:bg-matt-50 cursor-pointer">Matt Leads</button>
+        <button data-filter="negative" class="filter-pill px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-red-600 hover:bg-red-50 cursor-pointer">Has Negative</button>
+      </div>
+    </div>
+
+    <!-- Column Header Legend -->
+    <div class="hidden sm:grid grid-cols-12 gap-3 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+      <div class="col-span-5 text-david-600">David</div>
+      <div class="col-span-2 text-center">Row</div>
+      <div class="col-span-5 text-matt-600 text-right">Matt</div>
+    </div>
+
+    <!-- Entries List -->
+    <main id="entries-container" class="space-y-3"></main>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden text-center py-12 bg-white/70 rounded-2xl border border-dashed border-slate-300 mt-3">
+      <p class="text-sm font-medium text-slate-500">No entries match your search or filter.</p>
+      <button id="clear-filter-btn" class="mt-2 text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+        Clear search & filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Export / Copy Summary -->
+  <div
+    id="export-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Export / Copy Summary</h3>
+        <button id="close-export-btn" class="text-slate-400 hover:text-slate-600 text-lg leading-none cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex gap-2">
+          <button id="export-tab-text" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">
+            Plain Text Summary
+          </button>
+          <button id="export-tab-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">
+            JSON Backup
+          </button>
+        </div>
+        <textarea
+          id="export-textarea"
+          readonly
+          rows="10"
+          class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none"
+        ></textarea>
+        <div class="flex justify-end gap-2">
+          <button
+            id="copy-export-btn"
+            class="tap-btn px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+          >
+            Copy to Clipboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Modal: Reset Confirmation (no alert/confirm) -->
+  <div
+    id="reset-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 border border-slate-200 text-center">
+      <h3 class="text-base font-bold text-slate-900 mb-1">Reset to Default 25?</h3>
+      <p class="text-xs text-slate-500 mb-5">
+        This will restore all 25 original entries and reset scores back to 0.
+      </p>
+      <div class="flex items-center justify-center gap-2">
+        <button
+          id="cancel-reset-btn"
+          class="tap-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirm-reset-btn"
+          class="tap-btn px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer"
+        >
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-6 left-1/2 z-50"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Storage key for localStorage persistence
+      const STORAGE_KEY = 'love_score_david_vs_matt_v2';
+
+      // Exact 25 default entries provided by the user
+      const DEFAULT_ENTRIES = [
+        { david: 'Five finger hi.', matt: 'Middle finger' },
+        { david: 'Scrooge.', matt: 'Grinch' },
+        { david: 'Proclaimers.', matt: "I'm better than him song" },
+        { david: 'Booty shake', matt: 'dance' },
+        { david: 'Coffee.', matt: 'Beer' },
+        { david: 'April.', matt: 'October' },
+        { david: 'Wife.', matt: 'Girlfriend' },
+        { david: 'Kids.', matt: 'No kids' },
+        { david: '12 show up.', matt: '1 show up' },
+        { david: '2kiss neck forehead.', matt: 'Zero kiss' },
+        { david: '5 hug.', matt: 'One hug' },
+        { david: 'X media. Facebook', matt: 'X media Instagram' },
+        { david: 'Tictok. YouTube', matt: 'zero zero' },
+        { david: 'Murder', matt: 'Terminator' },
+        { david: 'Starwar.', matt: 'Starwar' },
+        { david: '26 hurt.', matt: '6 hurt' },
+        { david: 'Virtual marriage.', matt: 'Virtual friend' },
+        { david: 'Virtual boyfriend.', matt: 'Virtual boyfriend' },
+        { david: 'Make me look crazy.', matt: 'Zero' },
+        { david: '22 radio bedtime.', matt: 'Zero' },
+        { david: 'To many to count interviews.', matt: '8 interview' },
+        { david: '3 Dog.', matt: '1 Dog' },
+        { david: 'Virtual Meet Dad', matt: 'virtual meet mom' },
+        { david: 'Token gift that he can get away with.', matt: 'No gift' },
+        { david: '7 Special for me', matt: '3 special for me' },
+      ];
+
+      // Build clean default state containing all 25 entries
+      function buildDefaultState() {
+        return {
+          entries: DEFAULT_ENTRIES.map(function (item, idx) {
+            return {
+              id: 'entry-' + (idx + 1) + '-' + Date.now(),
+              davidText: item.david,
+              mattText: item.matt,
+              label: '',
+              davidScore: 0,
+              mattScore: 0,
+            };
+          }),
+          autoSave: true,
+          lastSaved: null,
+        };
+      }
+
+      // Safely load state from localStorage; always fall back to the 25 defaults if missing or empty
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.entries) || parsed.entries.length === 0) {
+            return buildDefaultState();
+          }
+          return {
+            entries: parsed.entries.map(function (e, idx) {
+              return {
+                id: e.id || 'entry-' + (idx + 1) + '-' + Date.now(),
+                davidText: typeof e.davidText === 'string' ? e.davidText : '',
+                mattText: typeof e.mattText === 'string' ? e.mattText : '',
+                label: typeof e.label === 'string' ? e.label : '',
+                davidScore: Number.isFinite(Number(e.davidScore)) ? Number(e.davidScore) : 0,
+                mattScore: Number.isFinite(Number(e.mattScore)) ? Number(e.mattScore) : 0,
+              };
+            }),
+            autoSave: typeof parsed.autoSave === 'boolean' ? parsed.autoSave : true,
+            lastSaved: parsed.lastSaved || null,
+          };
+        } catch (err) {
+          console.warn('Could not load saved state, loading defaults:', err);
+          return buildDefaultState();
+        }
+      }
+
+      // App state
+      let state = loadState();
+      let activeFilter = 'all';
+      let searchQuery = '';
+      let exportMode = 'text';
+
+      // Format timestamp nicely
+      function formatTime(isoString) {
+        if (!isoString) return 'Not saved yet';
+        const d = new Date(isoString);
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function updateLastSavedLabel() {
+        const el = document.getElementById('last-saved-label');
+        if (!el) return;
+        el.textContent = state.lastSaved ? 'Saved at ' + formatTime(state.lastSaved) : 'Ready • Tap Save';
+      }
+
+      // Show toast notification
+      function showToast(message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className =
+          'toast-animate px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap';
+        toast.textContent = message;
+        container.innerHTML = '';
+        container.appendChild(toast);
+        setTimeout(function () {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 2700);
+      }
+
+      // Save to localStorage
+      function saveState(showToastMsg) {
+        try {
+          state.lastSaved = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          updateLastSavedLabel();
+          if (showToastMsg) {
+            showToast('Saved! ' + formatTime(state.lastSaved));
+          }
+        } catch (err) {
+          showToast('Could not save to browser storage.');
+        }
+      }
+
+      function maybeAutoSave() {
+        if (state.autoSave) {
+          saveState(false);
+        } else {
+          const el = document.getElementById('last-saved-label');
+          if (el) el.textContent = 'Unsaved changes • Tap Save';
+        }
+      }
+
+      // Escape HTML for safe attribute/content insertion
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Update scoreboard totals & Love Meter tug-of-war bar (handles negative numbers cleanly)
+      function updateScoreboard() {
+        let davidTotal = 0;
+        let mattTotal = 0;
+
+        state.entries.forEach(function (e) {
+          davidTotal += Number(e.davidScore) || 0;
+          mattTotal += Number(e.mattScore) || 0;
+        });
+
+        const davidScoreEl = document.getElementById('david-total-score');
+        const mattScoreEl = document.getElementById('matt-total-score');
+
+        davidScoreEl.textContent = davidTotal;
+        davidScoreEl.className =
+          'text-2xl sm:text-4xl font-extrabold leading-tight ' +
+          (davidTotal < 0 ? 'text-red-600' : 'text-david-700');
+
+        mattScoreEl.textContent = mattTotal;
+        mattScoreEl.className =
+          'text-2xl sm:text-4xl font-extrabold leading-tight ' +
+          (mattTotal < 0 ? 'text-red-600' : 'text-matt-700');
+
+        document.getElementById('entry-count-badge').textContent =
+          state.entries.length + (state.entries.length === 1 ? ' entry' : ' entries');
+
+        // Leader badge
+        const leaderBadge = document.getElementById('leader-badge');
+        if (davidTotal > mattTotal) {
+          const diff = davidTotal - mattTotal;
+          leaderBadge.textContent = 'David +' + diff;
+          leaderBadge.className =
+            'inline-block text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-david-100 text-david-700 mb-1';
+        } else if (mattTotal > davidTotal) {
+          const diff = mattTotal - davidTotal;
+          leaderBadge.textContent = 'Matt +' + diff;
+          leaderBadge.className =
+            'inline-block text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-matt-100 text-matt-700 mb-1';
+        } else {
+          leaderBadge.textContent = 'All Tied Up';
+          leaderBadge.className =
+            'inline-block text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 mb-1';
+        }
+
+        // Love Meter percentage (supports any negative or positive totals)
+        let davidPct = 50;
+        let mattPct = 50;
+
+        if (davidTotal !== mattTotal) {
+          if (davidTotal >= 0 && mattTotal >= 0) {
+            const sum = davidTotal + mattTotal;
+            davidPct = sum > 0 ? Math.max(8, Math.min(92, (davidTotal / sum) * 100)) : 50;
+            mattPct = 100 - davidPct;
+          } else {
+            // Shift baseline so the tug-of-war bar smoothly reflects negative totals
+            const minVal = Math.min(davidTotal, mattTotal, 0);
+            const shiftedDavid = davidTotal - minVal + 1;
+            const shiftedMatt = mattTotal - minVal + 1;
+            const shiftedSum = shiftedDavid + shiftedMatt;
+            davidPct = Math.max(8, Math.min(92, (shiftedDavid / shiftedSum) * 100));
+            mattPct = 100 - davidPct;
+          }
+        }
+
+        document.getElementById('meter-david').style.width = davidPct + '%';
+        document.getElementById('meter-matt').style.width = mattPct + '%';
+      }
+
+      // Render all entries immediately
+      function renderEntries() {
+        const container = document.getElementById('entries-container');
+        const emptyState = document.getElementById('empty-state');
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = state.entries.filter(function (entry) {
+          const matchesFilter =
+            activeFilter === 'all' ||
+            (activeFilter === 'david-lead' && entry.davidScore > entry.mattScore) ||
+            (activeFilter === 'matt-lead' && entry.mattScore > entry.davidScore) ||
+            (activeFilter === 'negative' && (entry.davidScore < 0 || entry.mattScore < 0));
+
+          const matchesSearch =
+            !q ||
+            entry.davidText.toLowerCase().includes(q) ||
+            entry.mattText.toLowerCase().includes(q) ||
+            (entry.label && entry.label.toLowerCase().includes(q));
+
+          return matchesFilter && matchesSearch;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          updateScoreboard();
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        const html = filtered
+          .map(function (entry) {
+            const idx = state.entries.findIndex(function (e) {
+              return e.id === entry.id;
+            });
+
+            const davidLeading = entry.davidScore > entry.mattScore;
+            const mattLeading = entry.mattScore > entry.davidScore;
+            const davidNeg = entry.davidScore < 0;
+            const mattNeg = entry.mattScore < 0;
+
+            const davidCardClass = davidNeg
+              ? 'bg-red-50/70 border-red-300'
+              : davidLeading
+              ? 'bg-david-50 border-david-300 ring-1 ring-david-200'
+              : 'bg-white border-slate-200/90 hover:border-david-200';
+
+            const mattCardClass = mattNeg
+              ? 'bg-red-50/70 border-red-300'
+              : mattLeading
+              ? 'bg-matt-50 border-matt-300 ring-1 ring-matt-200'
+              : 'bg-white border-slate-200/90 hover:border-matt-200';
+
+            return (
+              '<article data-id="' + entry.id + '" class="bg-white/95 rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-4 transition-all">' +
+                '<!-- Top Meta Row -->' +
+                '<div class="flex items-center justify-between gap-2 mb-2.5">' +
+                  '<div class="flex items-center gap-2 min-w-0">' +
+                    '<span class="text-[11px] font-bold text-slate-400 shrink-0">#' + (idx + 1) + '</span>' +
+                    '<input type="text" value="' + escapeHtml(entry.label || '') + '" placeholder="Add label..." data-action="edit-label" data-id="' + entry.id + '" class="text-[11px] font-medium text-slate-500 bg-transparent hover:bg-slate-100 focus:bg-white focus:border-slate-300 border border-transparent rounded-md px-1.5 py-0.5 w-32 sm:w-44 focus:outline-none truncate" />' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1 shrink-0">' +
+                    '<button type="button" data-action="move-up" data-id="' + entry.id + '" title="Move Up" ' + (idx === 0 ? 'disabled' : '') + ' class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 cursor-pointer">↑</button>' +
+                    '<button type="button" data-action="move-down" data-id="' + entry.id + '" title="Move Down" ' + (idx === state.entries.length - 1 ? 'disabled' : '') + ' class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 cursor-pointer">↓</button>' +
+                    '<button type="button" data-action="delete" data-id="' + entry.id + '" title="Delete Row" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer">✕</button>' +
+                  '</div>' +
+                '</div>' +
+
+                '<!-- Side-by-Side Comparison Grid -->' +
+                '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-stretch">' +
+                  '<!-- DAVID SIDE -->' +
+                  '<div class="sm:col-span-5 rounded-xl border p-2.5 sm:p-3 flex flex-col justify-between gap-2.5 transition-colors ' + davidCardClass + '">' +
+                    '<div class="flex items-center justify-between gap-2 sm:hidden">' +
+                      '<span class="text-[10px] font-bold uppercase tracking-wider text-david-600">David</span>' +
+                    '</div>' +
+                    '<textarea rows="1" data-action="edit-david" data-id="' + entry.id + '" class="w-full bg-transparent text-sm font-semibold text-slate-800 resize-none focus:outline-none focus:bg-white/80 rounded-lg px-1 -mx-1 leading-snug">' + escapeHtml(entry.davidText) + '</textarea>' +
+                    '<div class="flex items-center justify-between gap-1.5 flex-wrap">' +
+                      '<div class="inline-flex items-center bg-white rounded-lg border border-slate-200 overflow-hidden shadow-xs">' +
+                        '<button type="button" data-action="dec-david" data-id="' + entry.id + '" title="Minus 1" class="tap-btn w-7 h-7 text-xs font-bold text-red-600 hover:bg-red-50 cursor-pointer">−</button>' +
+                        '<span class="px-2 text-xs font-extrabold min-w-[28px] text-center ' + (davidNeg ? 'text-red-600' : 'text-david-700') + '">' + entry.davidScore + '</span>' +
+                        '<button type="button" data-action="inc-david" data-id="' + entry.id + '" title="Plus 1" class="tap-btn w-7 h-7 text-xs font-bold text-david-700 hover:bg-david-50 cursor-pointer">+</button>' +
+                      '</div>' +
+                      '<div class="flex items-center gap-1">' +
+                        '<button type="button" data-action="dec-david" data-id="' + entry.id + '" class="tap-btn px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">−1 Bad</button>' +
+                        '<button type="button" data-action="inc-david" data-id="' + entry.id + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer bg-david-100/80 text-david-700 hover:bg-david-200 border border-david-200">+1 Win</button>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+
+                  '<!-- CENTER NEUTRAL / RESET ROW -->' +
+                  '<div class="sm:col-span-2 flex sm:flex-col items-center justify-center gap-1.5 py-0.5">' +
+                    '<button type="button" data-action="reset-row" data-id="' + entry.id + '" class="tap-btn px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer border bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100">0 / Tie</button>' +
+                  '</div>' +
+
+                  '<!-- MATT SIDE -->' +
+                  '<div class="sm:col-span-5 rounded-xl border p-2.5 sm:p-3 flex flex-col justify-between gap-2.5 transition-colors ' + mattCardClass + '">' +
+                    '<div class="flex items-center justify-between gap-2 sm:hidden">' +
+                      '<span class="text-[10px] font-bold uppercase tracking-wider text-matt-600">Matt</span>' +
+                    '</div>' +
+                    '<textarea rows="1" data-action="edit-matt" data-id="' + entry.id + '" class="w-full bg-transparent text-sm font-semibold text-slate-800 sm:text-right resize-none focus:outline-none focus:bg-white/80 rounded-lg px-1 -mx-1 leading-snug">' + escapeHtml(entry.mattText) + '</textarea>' +
+                    '<div class="flex items-center justify-between gap-1.5 sm:flex-row-reverse flex-wrap">' +
+                      '<div class="inline-flex items-center bg-white rounded-lg border border-slate-200 overflow-hidden shadow-xs">' +
+                        '<button type="button" data-action="dec-matt" data-id="' + entry.id + '" title="Minus 1" class="tap-btn w-7 h-7 text-xs font-bold text-red-600 hover:bg-red-50 cursor-pointer">−</button>' +
+                        '<span class="px-2 text-xs font-extrabold min-w-[28px] text-center ' + (mattNeg ? 'text-red-600' : 'text-matt-700') + '">' + entry.mattScore + '</span>' +
+                        '<button type="button" data-action="inc-matt" data-id="' + entry.id + '" title="Plus 1" class="tap-btn w-7 h-7 text-xs font-bold text-matt-700 hover:bg-matt-50 cursor-pointer">+</button>' +
+                      '</div>' +
+                      '<div class="flex items-center gap-1">' +
+                        '<button type="button" data-action="dec-matt" data-id="' + entry.id + '" class="tap-btn px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">−1 Bad</button>' +
+                        '<button type="button" data-action="inc-matt" data-id="' + entry.id + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer bg-matt-100/80 text-matt-700 hover:bg-matt-200 border border-matt-200">+1 Win</button>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</article>'
+            );
+          })
+          .join('');
+
+        container.innerHTML = html;
+
+        // Auto-size textareas to fit text cleanly
+        container.querySelectorAll('textarea').forEach(function (ta) {
+          ta.style.height = 'auto';
+          ta.style.height = Math.max(28, ta.scrollHeight) + 'px';
+        });
+
+        updateScoreboard();
+      }
+
+      // Delegated Click Handler for Entry Buttons
+      const entriesContainer = document.getElementById('entries-container');
+      entriesContainer.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const idx = state.entries.findIndex(function (item) {
+          return item.id === id;
+        });
+        if (idx === -1) return;
+        const entry = state.entries[idx];
+
+        switch (action) {
+          case 'inc-david':
+            entry.davidScore += 1;
+            break;
+          case 'dec-david':
+            entry.davidScore -= 1;
+            break;
+          case 'inc-matt':
+            entry.mattScore += 1;
+            break;
+          case 'dec-matt':
+            entry.mattScore -= 1;
+            break;
+          case 'reset-row':
+            entry.davidScore = 0;
+            entry.mattScore = 0;
+            break;
+          case 'move-up':
+            if (idx > 0) {
+              const temp = state.entries[idx - 1];
+              state.entries[idx - 1] = state.entries[idx];
+              state.entries[idx] = temp;
+            }
+            break;
+          case 'move-down':
+            if (idx < state.entries.length - 1) {
+              const temp = state.entries[idx + 1];
+              state.entries[idx + 1] = state.entries[idx];
+              state.entries[idx] = temp;
+            }
+            break;
+          case 'delete':
+            state.entries.splice(idx, 1);
+            showToast('Row deleted');
+            break;
+        }
+
+        maybeAutoSave();
+        renderEntries();
+      });
+
+      // Inline Editing
+      entriesContainer.addEventListener('input', function (e) {
+        const target = e.target;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        if (!action || !id) return;
+
+        const entry = state.entries.find(function (item) {
+          return item.id === id;
+        });
+        if (!entry) return;
+
+        if (action === 'edit-david') {
+          entry.davidText = target.value;
+          target.style.height = 'auto';
+          target.style.height = Math.max(28, target.scrollHeight) + 'px';
+        } else if (action === 'edit-matt') {
+          entry.mattText = target.value;
+          target.style.height = 'auto';
+          target.style.height = Math.max(28, target.scrollHeight) + 'px';
+        } else if (action === 'edit-label') {
+          entry.label = target.value;
+        }
+        maybeAutoSave();
+      });
+
+      // Save Button & Auto-Save Toggle
+      document.getElementById('save-btn').addEventListener('click', function () {
+        saveState(true);
+      });
+
+      const autoSaveToggle = document.getElementById('autosave-toggle');
+      autoSaveToggle.checked = state.autoSave;
+      autoSaveToggle.addEventListener('change', function (e) {
+        state.autoSave = e.target.checked;
+        saveState(false);
+        showToast(state.autoSave ? 'Auto-save ON' : 'Auto-save OFF');
+      });
+
+      // Add New Row Panel Toggle
+      const addPanel = document.getElementById('add-row-panel');
+      document.getElementById('open-add-btn').addEventListener('click', function () {
+        addPanel.classList.remove('hidden');
+        document.getElementById('new-david-text').focus();
+      });
+      document.getElementById('close-add-btn').addEventListener('click', function () {
+        addPanel.classList.add('hidden');
+      });
+
+      // Add New Row Form Submit
+      document.getElementById('add-row-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const davidText = document.getElementById('new-david-text').value.trim();
+        const mattText = document.getElementById('new-matt-text').value.trim();
+        const label = document.getElementById('new-category').value.trim();
+        const initial = document.getElementById('new-initial-score').value;
+
+        if (!davidText || !mattText) return;
+
+        let davidScore = 0;
+        let mattScore = 0;
+        if (initial === 'david-pos') davidScore = 1;
+        if (initial === 'david-neg') davidScore = -1;
+        if (initial === 'matt-pos') mattScore = 1;
+        if (initial === 'matt-neg') mattScore = -1;
+
+        state.entries.unshift({
+          id: 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          davidText: davidText,
+          mattText: mattText,
+          label: label,
+          davidScore: davidScore,
+          mattScore: mattScore,
+        });
+
+        e.target.reset();
+        addPanel.classList.add('hidden');
+        maybeAutoSave();
+        renderEntries();
+        showToast('New entry added!');
+      });
+
+      // Search & Filter Controls
+      document.getElementById('search-input').addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        renderEntries();
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(function (b) {
+            b.className =
+              'filter-pill px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer';
+          });
+          btn.className =
+            'filter-pill px-2.5 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer';
+          renderEntries();
+        });
+      });
+
+      document.getElementById('clear-filter-btn').addEventListener('click', function () {
+        searchQuery = '';
+        activeFilter = 'all';
+        document.getElementById('search-input').value = '';
+        document.querySelectorAll('.filter-pill').forEach(function (b, i) {
+          b.className =
+            i === 0
+              ? 'filter-pill px-2.5 py-1.5 rounded-lg bg-slate-900 text-white cursor-pointer'
+              : 'filter-pill px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer';
+        });
+        renderEntries();
+      });
+
+      // Export Modal Logic
+      const exportModal = document.getElementById('export-modal');
+      const exportTextarea = document.getElementById('export-textarea');
+
+      function buildExportText() {
+        if (exportMode === 'json') {
+          return JSON.stringify(state, null, 2);
+        }
+        const dTotal = state.entries.reduce(function (s, e) {
+          return s + (Number(e.davidScore) || 0);
+        }, 0);
+        const mTotal = state.entries.reduce(function (s, e) {
+          return s + (Number(e.mattScore) || 0);
+        }, 0);
+        const lines = [
+          'DAVID vs. MATT — LOVE SCORE SUMMARY',
+          'Total Score: David ' + dTotal + ' | Matt ' + mTotal,
+          'Entries: ' + state.entries.length,
+          '----------------------------------------',
+        ];
+        state.entries.forEach(function (e, i) {
+          const tag = e.label ? ' [' + e.label + ']' : '';
+          lines.push((i + 1) + '.' + tag + ' ' + e.davidText + ' (' + e.davidScore + ')  vs.  ' + e.mattText + ' (' + e.mattScore + ')');
+        });
+        return lines.join('\n');
+      }
+
+      document.getElementById('export-btn').addEventListener('click', function () {
+        exportTextarea.value = buildExportText();
+        exportModal.classList.remove('hidden');
+      });
+
+      document.getElementById('close-export-btn').addEventListener('click', function () {
+        exportModal.classList.add('hidden');
+      });
+
+      document.getElementById('export-tab-text').addEventListener('click', function (e) {
+        exportMode = 'text';
+        e.target.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer';
+        document.getElementById('export-tab-json').className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
+        exportTextarea.value = buildExportText();
+      });
+
+      document.getElementById('export-tab-json').addEventListener('click', function (e) {
+        exportMode = 'json';
+        e.target.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer';
+        document.getElementById('export-tab-text').className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer';
+        exportTextarea.value = buildExportText();
+      });
+
+      document.getElementById('copy-export-btn').addEventListener('click', function () {
+        exportTextarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard!');
+        } catch (err) {
+          showToast('Please select and copy manually.');
+        }
+      });
+
+      // Reset Modal Logic
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('reset-btn').addEventListener('click', function () {
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', function () {
+        resetModal.classList.add('hidden');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', function () {
+        state = buildDefaultState();
+        autoSaveToggle.checked = state.autoSave;
+        saveState(false);
+        renderEntries();
+        resetModal.classList.add('hidden');
+        showToast('Restored all 25 default entries!');
+      });
+
+      // Initial Render immediately on load
+      updateLastSavedLabel();
+      renderEntries();
+    })();
+  </script>
+</body>
+</html>
