@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bit &amp; Base — Math to Your Taste | Interactive Labs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Configure Tailwind with Bit & Base cyber-cyan business-smart dark theme tokens
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            abyss: '#030b14',
+            slateocean: '#081626',
+            panel: '#0d2137',
+            panelhover: '#132e4d',
+            cyanpulse: '#00f2ff',
+            cyansoft: '#67f8ff',
+            ember: '#ff4d6d',
+            mint: '#10e89b',
+            amberstar: '#ffb703',
+          },
+          boxShadow: {
+            cyanGlow: '0 0 22px rgba(0, 242, 255, 0.2)',
+            cyanStrong: '0 0 32px rgba(0, 242, 255, 0.36)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth vertical scrolling across mobile & desktop */
+    html,
+    body {
+      background-color: #030b14;
+      color: #f0f9ff;
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ambient-grid {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(0, 242, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(16, 232, 155, 0.05), transparent 36%),
+        linear-gradient(to right, rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Responsive canvas that always keeps non-zero internal coordinates */
+    #chuteCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 360 / 210;
+      touch-action: manipulation;
+    }
+
+    @keyframes shakeCoach {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: shakeCoach 0.35s ease-in-out;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #030b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #14324e;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f2ff;
+    }
+  </style>
+</head>
+<body class="ambient-grid min-h-screen flex flex-col selection:bg-cyanpulse selection:text-abyss">
+
+  <!-- Compact Sticky Header & Lab Switcher -->
+  <header class="sticky top-0 z-30 border-b border-cyanpulse/15 bg-slateocean/95 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-cyanpulse/15 border border-cyanpulse/50 flex items-center justify-center text-cyanpulse font-mono font-extrabold text-sm shadow-cyanGlow">
+          B&amp;B
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold tracking-tight text-white text-sm sm:text-base block">Bit &amp; Base</span>
+          <span class="text-[10px] text-sky-200/65 hidden xs:block sm:block">Math to your taste</span>
+        </div>
+      </div>
+
+      <!-- Lab Mode Switcher Tabs -->
+      <nav class="flex items-center gap-1.5 bg-abyss/90 p-1 rounded-xl border border-cyanpulse/20" aria-label="Interactive Math Labs">
+        <button
+          id="tabBinaryBtn"
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-xs font-extrabold transition flex items-center gap-1.5 bg-cyanpulse text-abyss shadow-cyanGlow"
+        >
+          <span>⚙️</span>
+          <span>Binary Chutes</span>
+        </button>
+        <button
+          id="tabRegisterBtn"
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-xs font-extrabold transition flex items-center gap-1.5 text-sky-200/75 hover:text-white hover:bg-panel"
+        >
+          <span>🧾</span>
+          <span>Register Till</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-6 space-y-4">
+
+    <!-- =====================================================================
+         LAB 1: BINARY CHUTE DROP (COMPACT ONE-SCREEN MOBILE LAYOUT)
+         ===================================================================== -->
+    <section id="binaryLabSection" class="space-y-3">
+      <div class="rounded-3xl bg-slateocean border border-cyanpulse/25 p-3.5 sm:p-6 shadow-cyanGlow space-y-3">
+
+        <!-- Row 1: Mode Switcher + Target Ball Weight Slider & Random -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <!-- Mode Toggle: Demo / Step vs Test Yourself -->
+          <div class="flex items-center justify-between sm:justify-start gap-2">
+            <div class="flex items-center gap-1 bg-abyss p-1 rounded-xl border border-white/10">
+              <button
+                id="binaryWatchModeBtn"
+                type="button"
+                class="rounded-lg px-3 py-1.5 text-xs font-extrabold transition bg-panel text-cyanpulse border border-cyanpulse/40"
+              >
+                Demo / Step
+              </button>
+              <button
+                id="binaryQuizModeBtn"
+                type="button"
+                class="rounded-lg px-3 py-1.5 text-xs font-extrabold transition text-sky-200/70 hover:text-white"
+              >
+                Test Yourself
+              </button>
+            </div>
+
+            <!-- Live Ball Weight Pill -->
+            <div class="flex items-center gap-1.5 rounded-xl bg-abyss border border-cyanpulse/35 px-2.5 py-1.5">
+              <span class="text-[10px] font-bold uppercase text-sky-200/65">Ball:</span>
+              <span id="liveBallWeightBadge" class="font-mono font-extrabold text-sm text-cyanpulse">22</span>
+            </div>
+          </div>
+
+          <!-- Target Number Slider + Random -->
+          <div class="flex items-center gap-2 bg-abyss/90 border border-white/10 rounded-xl px-3 py-1.5 flex-1 sm:max-w-sm">
+            <label for="targetDecimalSlider" class="text-[11px] font-bold text-sky-200/75 whitespace-nowrap">
+              Target:
+            </label>
+            <input
+              id="targetDecimalSlider"
+              type="range"
+              min="1"
+              max="31"
+              value="22"
+              class="w-full accent-[#00f2ff] cursor-pointer"
+            />
+            <input
+              id="targetDecimalInput"
+              type="number"
+              min="1"
+              max="31"
+              value="22"
+              aria-label="Target Decimal Number"
+              class="w-12 rounded-lg bg-panel border border-cyanpulse/40 py-0.5 text-center font-mono font-extrabold text-cyanpulse text-xs focus:outline-none"
+            />
+            <button
+              id="randomTargetBtn"
+              type="button"
+              class="rounded-lg bg-panel hover:bg-panelhover border border-white/15 px-2.5 py-1 text-xs font-bold text-sky-100 transition active:scale-95 shrink-0"
+              title="Random Target (1-31)"
+            >
+              🎲
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Narration Strip -->
+        <div class="rounded-xl bg-abyss/80 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+          <p id="chuteNarrationText" class="text-xs font-semibold text-cyansoft leading-snug">
+            Press Run or Step to roll ball 22 across the 16 • 8 • 4 • 2 • 1 chutes.
+          </p>
+        </div>
+
+        <!-- Explicit Non-Zero Canvas Stage (360x210 internal resolution, 100% fluid width) -->
+        <div class="w-full rounded-2xl bg-abyss border border-cyanpulse/25 overflow-hidden relative">
+          <canvas id="chuteCanvas" width="360" height="210"></canvas>
+        </div>
+
+        <!-- Controls Placed DIRECTLY Below Chutes (No Scrolling Needed on Mobile!) -->
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            id="dropAutoBtn"
+            type="button"
+            class="rounded-xl bg-cyanpulse hover:bg-cyansoft text-abyss font-extrabold py-2.5 px-3 text-xs sm:text-sm transition active:scale-95 shadow-cyanGlow flex items-center justify-center gap-1.5"
+          >
+            <span id="dropAutoIcon">▶</span>
+            <span id="dropAutoLabel">Run</span>
+          </button>
+          <button
+            id="dropStepBtn"
+            type="button"
+            class="rounded-xl bg-panel hover:bg-panelhover border border-cyanpulse/45 text-cyanpulse font-extrabold py-2.5 px-3 text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-1.5"
+          >
+            <span>⏭</span>
+            <span>Step</span>
+          </button>
+          <button
+            id="resetChuteBtn"
+            type="button"
+            class="rounded-xl bg-panel hover:bg-panelhover border border-white/15 text-sky-200/85 hover:text-white font-bold py-2.5 px-3 text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-1.5"
+          >
+            <span>↺</span>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <!-- 5 Interactive Place-Value Chute Bit Cards (Tap to toggle in Test Yourself mode) -->
+        <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5" id="chuteBitCards">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Compact Binary Output & Sum Breakdown -->
+        <div class="rounded-2xl bg-abyss/90 border border-cyanpulse/20 px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/55">Caught Weights</p>
+            <p id="binaryEquationText" class="font-mono text-xs sm:text-sm font-bold text-white">
+              0 + 0 + 0 + 0 + 0 = 0
+            </p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/55">5-Bit Binary</p>
+            <p id="binaryOutputDisplay" class="font-mono text-lg sm:text-xl font-extrabold text-cyanpulse tracking-widest">
+              00000
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         LAB 2: REGISTER DRAWER & BEAT-YOUR-BEST SPEED RUN
+         ===================================================================== -->
+    <section id="registerLabSection" class="hidden space-y-5">
+      <!-- Top Scenario, Stopwatch & Personal Best Header -->
+      <div class="rounded-3xl bg-slateocean border border-cyanpulse/25 p-5 sm:p-6 shadow-cyanGlow space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 rounded-full bg-mint/10 border border-mint/30 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-mint">
+              <span>Workforce Register Speed Trainer</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold text-white">
+              Register Drawer &amp; Coin-Consolidation Coach
+            </h1>
+            <p class="text-xs text-sky-100/75 max-w-xl leading-relaxed">
+              Count back exact change using clean till habits. The drawer blocks stacking smaller coins/bills that should be consolidated (e.g., 5 pennies → 1 nickel, 2 nickels → 1 dime).
+            </p>
+          </div>
+
+          <!-- Stopwatch & Personal Best Pill Cluster -->
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div class="rounded-2xl bg-abyss border border-cyanpulse/35 px-3.5 py-2 min-w-[110px]">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/60">Stopwatch</p>
+              <p id="stopwatchDisplay" class="font-mono text-lg font-extrabold text-cyanpulse mt-0.5">00.0s</p>
+            </div>
+            <div class="rounded-2xl bg-abyss border border-amberstar/35 px-3.5 py-2 min-w-[115px]">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/60">Personal Best</p>
+              <p id="personalBestDisplay" class="font-mono text-lg font-extrabold text-amberstar mt-0.5">--.-s</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Order & Target Change Display -->
+        <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-white/10">
+          <div class="rounded-2xl bg-abyss/80 border border-white/10 p-3">
+            <p class="text-[11px] font-semibold text-sky-200/65">Order Total</p>
+            <p id="orderTotalDisplay" class="font-mono text-lg sm:text-2xl font-extrabold text-white mt-0.5">$13.62</p>
+          </div>
+          <div class="rounded-2xl bg-abyss/80 border border-white/10 p-3">
+            <p class="text-[11px] font-semibold text-sky-200/65">Tendered</p>
+            <p id="customerPaidDisplay" class="font-mono text-lg sm:text-2xl font-extrabold text-cyansoft mt-0.5">$20.00</p>
+          </div>
+          <div class="rounded-2xl bg-cyanpulse/10 border border-cyanpulse/40 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-cyanpulse">Change Due</p>
+            <p id="targetChangeDisplay" class="font-mono text-lg sm:text-2xl font-extrabold text-cyanpulse mt-0.5">$6.38</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Cashier Coaching Alert Banner -->
+      <div
+        id="registerCoachBanner"
+        class="rounded-2xl bg-panel border border-cyanpulse/30 px-4 py-3 flex items-center justify-between gap-3 transition-all"
+      >
+        <div class="flex items-center gap-2.5">
+          <span id="registerCoachIcon" class="text-lg shrink-0">💡</span>
+          <p id="registerCoachText" class="text-xs sm:text-sm font-semibold text-sky-100">
+            Tap bills and coins below to build <strong class="text-cyanpulse font-mono">$6.38</strong> in clean change.
+          </p>
+        </div>
+        <button
+          id="newCustomerBtn"
+          type="button"
+          class="rounded-xl bg-panelhover hover:bg-cyanpulse hover:text-abyss border border-cyanpulse/40 text-cyanpulse font-extrabold px-3 py-2 text-xs transition active:scale-95 shrink-0"
+        >
+          New ↻
+        </button>
+      </div>
+
+      <!-- Customer Hand / Change Tray -->
+      <div class="rounded-3xl bg-slateocean border border-white/15 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-200/80">
+              Change Tray (Counting Back)
+            </h2>
+            <p class="text-[11px] text-sky-200/60">Tap any item in tray to return it to drawer</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="text-right mr-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200/60 block">Tray Total</span>
+              <span id="trayTotalDisplay" class="font-mono text-xl font-extrabold text-white">$0.00</span>
+            </div>
+            <button
+              id="undoTrayBtn"
+              type="button"
+              class="rounded-xl bg-panel hover:bg-panelhover border border-white/15 px-3 py-2 text-xs font-bold text-sky-200 hover:text-white transition active:scale-95"
+            >
+              ↩ Undo
+            </button>
+            <button
+              id="clearTrayBtn"
+              type="button"
+              class="rounded-xl bg-ember/15 hover:bg-ember/25 border border-ember/40 px-3 py-2 text-xs font-bold text-ember transition active:scale-95"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Tray Chips -->
+        <div
+          id="changeTrayContainer"
+          class="min-h-[68px] rounded-2xl bg-abyss/90 border border-dashed border-cyanpulse/30 p-3 flex flex-wrap items-center gap-2"
+        >
+          <span class="text-xs text-sky-200/45 font-medium">Tray is empty — tap denominations from the register drawer below.</span>
+        </div>
+
+        <!-- Completion Celebration Strip -->
+        <div id="registerWinBanner" class="hidden rounded-2xl bg-mint/15 border border-mint/50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-0.5">
+            <p id="registerWinTitle" class="text-base font-extrabold text-mint">
+              Exact Change Counted!
+            </p>
+            <p id="registerWinSubtitle" class="text-xs sm:text-sm text-sky-100/90"></p>
+          </div>
+          <button
+            id="nextCustomerWinBtn"
+            type="button"
+            class="rounded-xl bg-mint hover:brightness-105 text-abyss font-extrabold px-5 py-2.5 text-xs sm:text-sm transition active:scale-95 shrink-0"
+          >
+            Next Customer →
+          </button>
+        </div>
+      </div>
+
+      <!-- Top-Down Cash Register Drawer -->
+      <div class="rounded-3xl bg-slateocean border border-cyanpulse/25 p-4 sm:p-6 shadow-cyanGlow space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyanpulse">
+            Cash Register Till Drawer
+          </h2>
+          <span class="text-[11px] text-sky-200/60 font-medium">Coin Rules Active</span>
+        </div>
+
+        <!-- Bills Compartment ($20, $10, $5, $1) -->
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/60">Bills Compartment</p>
+          <div class="grid grid-cols-4 gap-2 sm:gap-3" id="billsDrawerGrid"></div>
+        </div>
+
+        <!-- Coins Compartment (25¢, 10¢, 5¢, 1¢) -->
+        <div class="space-y-1.5 pt-1">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200/60">Coins Compartment</p>
+          <div class="grid grid-cols-4 gap-2 sm:gap-3" id="coinsDrawerGrid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Bit & Base — Interactive Math Labs
+     * Reliable timestamp-driven Binary Chute Drop animation + Register Drawer Speed Run
+     */
+    (function () {
+      // =========================================================================
+      // TOP TAB SWITCHER
+      // =========================================================================
+      const tabBinaryBtn = document.getElementById('tabBinaryBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      const binaryLabSection = document.getElementById('binaryLabSection');
+      const registerLabSection = document.getElementById('registerLabSection');
+
+      function switchLabTab(tab) {
+        const isBinary = tab === 'binary';
+        binaryLabSection.classList.toggle('hidden', !isBinary);
+        registerLabSection.classList.toggle('hidden', isBinary);
+
+        if (isBinary) {
+          tabBinaryBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition flex items-center gap-1.5 bg-cyanpulse text-abyss shadow-cyanGlow';
+          tabRegisterBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition flex items-center gap-1.5 text-sky-200/75 hover:text-white hover:bg-panel';
+          drawChuteScene();
+        } else {
+          tabRegisterBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition flex items-center gap-1.5 bg-cyanpulse text-abyss shadow-cyanGlow';
+          tabBinaryBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition flex items-center gap-1.5 text-sky-200/75 hover:text-white hover:bg-panel';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      tabBinaryBtn.addEventListener('click', () => switchLabTab('binary'));
+      tabRegisterBtn.addEventListener('click', () => switchLabTab('register'));
+
+      // =========================================================================
+      // LAB 1: BINARY CHUTE DROP ENGINE (FIXED MOBILE TIMESTAMP STATE MACHINE)
+      // =========================================================================
+      const CHUTE_WEIGHTS = [16, 8, 4, 2, 1];
+      const CANVAS_W = 360;
+      const CANVAS_H = 210;
+      const RAIL_Y = 46;
+      const CHUTE_TOP_Y = 64;
+      const CHUTE_BOTTOM_Y = 166;
+      const CHUTE_W = 42;
+      const CHUTE_XS = [64, 122, 180, 238, 296];
+
+      const chuteCanvas = document.getElementById('chuteCanvas');
+      const chuteCtx = chuteCanvas.getContext('2d');
+
+      const binaryDom = {
+        watchModeBtn: document.getElementById('binaryWatchModeBtn'),
+        quizModeBtn: document.getElementById('binaryQuizModeBtn'),
+        targetSlider: document.getElementById('targetDecimalSlider'),
+        targetInput: document.getElementById('targetDecimalInput'),
+        randomTargetBtn: document.getElementById('randomTargetBtn'),
+        dropAutoBtn: document.getElementById('dropAutoBtn'),
+        dropAutoIcon: document.getElementById('dropAutoIcon'),
+        dropAutoLabel: document.getElementById('dropAutoLabel'),
+        dropStepBtn: document.getElementById('dropStepBtn'),
+        resetChuteBtn: document.getElementById('resetChuteBtn'),
+        liveBallWeightBadge: document.getElementById('liveBallWeightBadge'),
+        chuteNarrationText: document.getElementById('chuteNarrationText'),
+        chuteBitCards: document.getElementById('chuteBitCards'),
+        binaryEquationText: document.getElementById('binaryEquationText'),
+        binaryOutputDisplay: document.getElementById('binaryOutputDisplay')
+      };
+
+      const binaryState = {
+        mode: 'watch', // 'watch' | 'quiz'
+        target: 22,
+        remaining: 22,
+        currentChuteIdx: -1, // -1 = staging at start; 0..4 = chute index; 5 = done
+        chuteResults: [null, null, null, null, null], // null | 0 | 1
+        userPredictions: [0, 0, 0, 0, 0],
+        autoRunning: false,
+        // Active tween object: { points: [{x,y},...], startTime, duration, onDone }
+        activeTween: null,
+        ball: {
+          x: 24,
+          y: RAIL_Y,
+          displayValue: 22,
+          color: '#00f2ff',
+          trail: []
+        }
+      };
+
+      let masterAnimInterval = null;
+      let autoAdvanceTimeout = null;
+
+      function clampTarget(val) {
+        const n = parseInt(val, 10);
+        if (isNaN(n)) return 1;
+        return Math.max(1, Math.min(31, n));
+      }
+
+      function ensureMasterLoopRunning() {
+        if (masterAnimInterval !== null) return;
+        // 60fps interval timer driven strictly by performance.now() so mobile WebViews never stall
+        masterAnimInterval = setInterval(() => {
+          if (!binaryState.activeTween) return;
+          const tw = binaryState.activeTween;
+          const now = performance.now();
+          const rawT = Math.min(1, (now - tw.startTime) / tw.duration);
+
+          const segCount = tw.points.length - 1;
+          const scaled = rawT * segCount;
+          const segIdx = Math.min(segCount - 1, Math.floor(scaled));
+          const localT = scaled - segIdx;
+          const eased = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
+
+          const p0 = tw.points[segIdx];
+          const p1 = tw.points[segIdx + 1];
+          binaryState.ball.x = p0.x + (p1.x - p0.x) * eased;
+          binaryState.ball.y = p0.y + (p1.y - p0.y) * eased;
+
+          binaryState.ball.trail.push({ x: binaryState.ball.x, y: binaryState.ball.y });
+          if (binaryState.ball.trail.length > 12) {
+            binaryState.ball.trail.shift();
+          }
+
+          drawChuteScene();
+
+          if (rawT >= 1) {
+            binaryState.activeTween = null;
+            const doneCb = tw.onDone;
+            if (doneCb) doneCb();
+          }
+        }, 16);
+      }
+
+      function startTween(points, duration, onDone) {
+        ensureMasterLoopRunning();
+        binaryState.activeTween = {
+          points,
+          startTime: performance.now(),
+          duration,
+          onDone
+        };
+      }
+
+      function setBinaryMode(newMode) {
+        binaryState.mode = newMode;
+        const isQuiz = newMode === 'quiz';
+
+        binaryDom.watchModeBtn.className = !isQuiz
+          ? 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition bg-panel text-cyanpulse border border-cyanpulse/40'
+          : 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition text-sky-200/70 hover:text-white';
+
+        binaryDom.quizModeBtn.className = isQuiz
+          ? 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition bg-panel text-cyanpulse border border-cyanpulse/40'
+          : 'rounded-lg px-3 py-1.5 text-xs font-extrabold transition text-sky-200/70 hover:text-white';
+
+        resetBinarySimulation();
+      }
+
+      function setTargetNumber(val) {
+        const clean = clampTarget(val);
+        binaryState.target = clean;
+        binaryDom.targetSlider.value = String(clean);
+        binaryDom.targetInput.value = String(clean);
+        resetBinarySimulation();
+      }
+
+      function stopAutoRun() {
+        binaryState.autoRunning = false;
+        clearTimeout(autoAdvanceTimeout);
+        binaryDom.dropAutoIcon.textContent = '▶';
+        binaryDom.dropAutoLabel.textContent = 'Run';
+      }
+
+      function resetBinarySimulation() {
+        stopAutoRun();
+        binaryState.activeTween = null;
+        binaryState.remaining = binaryState.target;
+        binaryState.currentChuteIdx = -1;
+        binaryState.chuteResults = [null, null, null, null, null];
+        binaryState.userPredictions = [0, 0, 0, 0, 0];
+        binaryState.ball = {
+          x: 24,
+          y: RAIL_Y,
+          displayValue: binaryState.target,
+          color: '#00f2ff',
+          trail: []
+        };
+
+        binaryDom.liveBallWeightBadge.textContent = String(binaryState.target);
+        binaryDom.chuteNarrationText.textContent =
+          binaryState.mode === 'quiz'
+            ? `Tap the 5 chute cards below to predict binary for ${binaryState.target}, then tap Run!`
+            : `Ball loaded with ${binaryState.target}. Tap Run or Step to test the 16 • 8 • 4 • 2 • 1 chutes.`;
+
+        renderChuteBitCards();
+        updateBinaryBreakdown();
+        drawChuteScene();
+      }
+
+      function startAutoRun() {
+        if (binaryState.currentChuteIdx >= 4 && !binaryState.activeTween) {
+          const savedPreds = [...binaryState.userPredictions];
+          resetBinarySimulation();
+          if (binaryState.mode === 'quiz') {
+            binaryState.userPredictions = savedPreds;
+            renderChuteBitCards();
+            updateBinaryBreakdown();
+          }
+        }
+        binaryState.autoRunning = true;
+        binaryDom.dropAutoIcon.textContent = '⏸';
+        binaryDom.dropAutoLabel.textContent = 'Pause';
+        stepNextChute();
+      }
+
+      function stepNextChute() {
+        if (binaryState.activeTween) return;
+
+        const nextIdx = binaryState.currentChuteIdx + 1;
+        if (nextIdx >= CHUTE_WEIGHTS.length) {
+          stopAutoRun();
+          return;
+        }
+
+        binaryState.currentChuteIdx = nextIdx;
+        const weight = CHUTE_WEIGHTS[nextIdx];
+        const chuteX = CHUTE_XS[nextIdx];
+        const fits = binaryState.remaining >= weight;
+
+        binaryDom.chuteNarrationText.textContent = `Rolling to ${weight}-chute with ball weight ${binaryState.remaining}...`;
+
+        // Phase 1: Roll along top rail to the chute gate
+        startTween(
+          [
+            { x: binaryState.ball.x, y: RAIL_Y },
+            { x: chuteX, y: RAIL_Y }
+          ],
+          260,
+          () => {
+            if (fits) {
+              // FITS -> Gate opens (1), ball drops deep through chute, subtracts weight, exits back onto rail
+              const newRemaining = binaryState.remaining - weight;
+              binaryState.chuteResults[nextIdx] = 1;
+              binaryState.ball.color = '#10e89b';
+              binaryDom.chuteNarrationText.textContent = `${binaryState.remaining} ≥ ${weight} → Drops in! Gate = 1, leaving ${newRemaining}.`;
+              renderChuteBitCards();
+              updateBinaryBreakdown();
+
+              startTween(
+                [
+                  { x: chuteX, y: RAIL_Y },
+                  { x: chuteX, y: CHUTE_BOTTOM_Y - 16 },
+                  { x: chuteX + 24, y: RAIL_Y }
+                ],
+                460,
+                () => {
+                  binaryState.remaining = newRemaining;
+                  binaryState.ball.displayValue = newRemaining;
+                  binaryState.ball.color = newRemaining === 0 ? '#67f8ff' : '#00f2ff';
+                  binaryDom.liveBallWeightBadge.textContent = String(newRemaining);
+                  drawChuteScene();
+                  finishChuteStep();
+                }
+              );
+            } else {
+              // TOO LIGHT -> Gate stays shut (0), ball bounces up into an arc over the chute
+              binaryState.chuteResults[nextIdx] = 0;
+              binaryState.ball.color = '#ffb703';
+              binaryDom.chuteNarrationText.textContent = `${binaryState.remaining} < ${weight} → Too light! Bounces past closed gate (0).`;
+              renderChuteBitCards();
+              updateBinaryBreakdown();
+
+              startTween(
+                [
+                  { x: chuteX, y: RAIL_Y },
+                  { x: chuteX + 12, y: 18 },
+                  { x: chuteX + 26, y: RAIL_Y }
+                ],
+                400,
+                () => {
+                  binaryState.ball.color = '#00f2ff';
+                  drawChuteScene();
+                  finishChuteStep();
+                }
+              );
+            }
+          }
+        );
+      }
+
+      function finishChuteStep() {
+        if (binaryState.currentChuteIdx >= CHUTE_WEIGHTS.length - 1) {
+          // Roll ball to exit dock on far right
+          startTween(
+            [
+              { x: binaryState.ball.x, y: RAIL_Y },
+              { x: 338, y: RAIL_Y }
+            ],
+            200,
+            () => {
+              stopAutoRun();
+              const bits = binaryState.chuteResults.map((b) => (b === 1 ? '1' : '0')).join('');
+              if (binaryState.mode === 'quiz') {
+                const pred = binaryState.userPredictions.join('');
+                binaryDom.chuteNarrationText.textContent =
+                  pred === bits
+                    ? `🎯 Nailed it! ${binaryState.target} = ${bits} in binary.`
+                    : `Result: ${binaryState.target} = ${bits} (you predicted ${pred}).`;
+              } else {
+                binaryDom.chuteNarrationText.textContent = `Done! Decimal ${binaryState.target} = Binary ${bits}.`;
+              }
+              drawChuteScene();
+            }
+          );
+        } else if (binaryState.autoRunning) {
+          autoAdvanceTimeout = setTimeout(() => {
+            stepNextChute();
+          }, 160);
+        }
+      }
+
+      function renderChuteBitCards() {
+        binaryDom.chuteBitCards.innerHTML = '';
+        CHUTE_WEIGHTS.forEach((weight, idx) => {
+          const res = binaryState.chuteResults[idx];
+          const isQuiz = binaryState.mode === 'quiz';
+          const pred = binaryState.userPredictions[idx];
+          const displayBit = res !== null ? res : isQuiz ? pred : '–';
+          const isOne = res === 1 || (res === null && isQuiz && pred === 1);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = !isQuiz || binaryState.activeTween !== null || binaryState.currentChuteIdx >= 0;
+
+          btn.className = `rounded-xl p-2 sm:p-3 border transition text-center flex flex-col items-center justify-center gap-0.5 ${
+            isOne
+              ? 'bg-mint/15 border-mint text-mint'
+              : res === 0
+              ? 'bg-abyss border-white/10 text-sky-200/45'
+              : 'bg-abyss/90 border-cyanpulse/25 text-white hover:border-cyanpulse'
+          } ${isQuiz && binaryState.currentChuteIdx < 0 ? 'cursor-pointer active:scale-95' : 'cursor-default'}`;
+
+          btn.innerHTML = `
+            <span class="text-[9px] sm:text-[11px] font-extrabold uppercase text-sky-200/65">${weight}s</span>
+            <span class="font-mono text-lg sm:text-2xl font-extrabold leading-tight">${displayBit}</span>
+            <span class="text-[9px] font-bold">
+              ${res === 1 ? 'IN' : res === 0 ? 'SKIP' : isQuiz ? 'Tap' : 'Wait'}
+            </span>
+          `;
+
+          if (isQuiz && binaryState.currentChuteIdx < 0) {
+            btn.addEventListener('click', () => {
+              binaryState.userPredictions[idx] = binaryState.userPredictions[idx] === 1 ? 0 : 1;
+              renderChuteBitCards();
+              updateBinaryBreakdown();
+              drawChuteScene();
+            });
+          }
+
+          binaryDom.chuteBitCards.appendChild(btn);
+        });
+      }
+
+      function updateBinaryBreakdown() {
+        const usePred = binaryState.mode === 'quiz' && binaryState.currentChuteIdx < 0;
+        const bits = CHUTE_WEIGHTS.map((_, idx) => {
+          if (binaryState.chuteResults[idx] !== null) return binaryState.chuteResults[idx];
+          return usePred ? binaryState.userPredictions[idx] : 0;
+        });
+
+        const terms = CHUTE_WEIGHTS.map((w, idx) => (bits[idx] === 1 ? w : 0));
+        const sum = terms.reduce((a, b) => a + b, 0);
+
+        binaryDom.binaryEquationText.textContent = `${terms.join(' + ')} = ${sum}`;
+        binaryDom.binaryOutputDisplay.textContent = bits.join('');
+      }
+
+      function drawChuteScene() {
+        if (!chuteCtx) return;
+        chuteCtx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+        // Top rail line
+        chuteCtx.strokeStyle = 'rgba(0, 242, 255, 0.32)';
+        chuteCtx.lineWidth = 3;
+        chuteCtx.beginPath();
+        chuteCtx.moveTo(12, RAIL_Y + 15);
+        chuteCtx.lineTo(CANVAS_W - 12, RAIL_Y + 15);
+        chuteCtx.stroke();
+
+        // Draw 5 chutes (16, 8, 4, 2, 1)
+        CHUTE_WEIGHTS.forEach((weight, idx) => {
+          const cx = CHUTE_XS[idx];
+          const left = cx - CHUTE_W / 2;
+          const res = binaryState.chuteResults[idx];
+          const isQuizPred = binaryState.mode === 'quiz' && binaryState.currentChuteIdx < 0 && binaryState.userPredictions[idx] === 1;
+
+          // Tube body
+          chuteCtx.fillStyle =
+            res === 1
+              ? 'rgba(16, 232, 155, 0.16)'
+              : res === 0
+              ? 'rgba(255, 183, 3, 0.08)'
+              : isQuizPred
+              ? 'rgba(0, 242, 255, 0.14)'
+              : 'rgba(13, 33, 55, 0.8)';
+          chuteCtx.beginPath();
+          chuteCtx.roundRect(left, CHUTE_TOP_Y, CHUTE_W, CHUTE_BOTTOM_Y - CHUTE_TOP_Y, 10);
+          chuteCtx.fill();
+
+          // Tube outline
+          chuteCtx.strokeStyle =
+            res === 1
+              ? '#10e89b'
+              : res === 0
+              ? 'rgba(255, 183, 3, 0.55)'
+              : isQuizPred
+              ? '#00f2ff'
+              : 'rgba(0, 242, 255, 0.32)';
+          chuteCtx.lineWidth = 2;
+          chuteCtx.stroke();
+
+          // Top gate flap (swings open when caught = 1, closed bar when 0)
+          chuteCtx.strokeStyle = res === 1 ? '#10e89b' : res === 0 ? '#ffb703' : '#00f2ff';
+          chuteCtx.lineWidth = 3.5;
+          chuteCtx.beginPath();
+          if (res === 1) {
+            chuteCtx.moveTo(left + 3, CHUTE_TOP_Y);
+            chuteCtx.lineTo(left + 11, CHUTE_TOP_Y + 20);
+          } else {
+            chuteCtx.moveTo(left + 3, CHUTE_TOP_Y);
+            chuteCtx.lineTo(left + CHUTE_W - 3, CHUTE_TOP_Y);
+          }
+          chuteCtx.stroke();
+
+          // Chute weight label
+          chuteCtx.fillStyle = res === 1 ? '#10e89b' : '#f0f9ff';
+          chuteCtx.font = '800 14px "JetBrains Mono", monospace';
+          chuteCtx.textAlign = 'center';
+          chuteCtx.textBaseline = 'middle';
+          chuteCtx.fillText(String(weight), cx, (CHUTE_TOP_Y + CHUTE_BOTTOM_Y) / 2);
+
+          // Bottom bit readout
+          const bitChar = res === null ? (isQuizPred ? '1?' : '?') : String(res);
+          chuteCtx.fillStyle = res === 1 ? '#10e89b' : res === 0 ? '#ffb703' : 'rgba(148, 163, 184, 0.7)';
+          chuteCtx.font = '800 12px "JetBrains Mono", monospace';
+          chuteCtx.fillText(bitChar, cx, CHUTE_BOTTOM_Y + 17);
+        });
+
+        // Ball motion trail
+        binaryState.ball.trail.forEach((pt, i) => {
+          const alpha = ((i + 1) / binaryState.ball.trail.length) * 0.28;
+          chuteCtx.fillStyle = `rgba(0, 242, 255, ${alpha})`;
+          chuteCtx.beginPath();
+          chuteCtx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+          chuteCtx.fill();
+        });
+
+        // Glowing weighted ball
+        const { x: bx, y: by, color, displayValue } = binaryState.ball;
+        chuteCtx.save();
+        chuteCtx.shadowColor = color;
+        chuteCtx.shadowBlur = 14;
+        chuteCtx.fillStyle = color;
+        chuteCtx.beginPath();
+        chuteCtx.arc(bx, by, 14, 0, Math.PI * 2);
+        chuteCtx.fill();
+        chuteCtx.restore();
+
+        // Number inside ball
+        chuteCtx.fillStyle = '#030b14';
+        chuteCtx.font = '800 12px "JetBrains Mono", monospace';
+        chuteCtx.textAlign = 'center';
+        chuteCtx.textBaseline = 'middle';
+        chuteCtx.fillText(String(displayValue), bx, by + 0.5);
+      }
+
+      // Bind Binary Lab controls
+      binaryDom.watchModeBtn.addEventListener('click', () => setBinaryMode('watch'));
+      binaryDom.quizModeBtn.addEventListener('click', () => setBinaryMode('quiz'));
+      binaryDom.targetSlider.addEventListener('input', (e) => setTargetNumber(e.target.value));
+      binaryDom.targetInput.addEventListener('change', (e) => setTargetNumber(e.target.value));
+      binaryDom.randomTargetBtn.addEventListener('click', () => {
+        let next = Math.floor(Math.random() * 31) + 1;
+        if (next === binaryState.target) next = (next % 31) + 1;
+        setTargetNumber(next);
+      });
+
+      binaryDom.dropAutoBtn.addEventListener('click', () => {
+        if (binaryState.autoRunning) {
+          stopAutoRun();
+        } else {
+          startAutoRun();
+        }
+      });
+
+      binaryDom.dropStepBtn.addEventListener('click', () => {
+        stopAutoRun();
+        if (binaryState.currentChuteIdx >= CHUTE_WEIGHTS.length - 1 && !binaryState.activeTween) {
+          const savedPreds = [...binaryState.userPredictions];
+          resetBinarySimulation();
+          if (binaryState.mode === 'quiz') {
+            binaryState.userPredictions = savedPreds;
+            renderChuteBitCards();
+          }
+        }
+        stepNextChute();
+      });
+
+      binaryDom.resetChuteBtn.addEventListener('click', resetBinarySimulation);
+
+      // =========================================================================
+      // LAB 2: REGISTER DRAWER & BEAT-YOUR-BEST SPEED RUN
+      // =========================================================================
+      const PB_STORAGE_KEY = 'bit_and_base_register_pb_ms_v1';
+
+      const DENOMINATIONS = [
+        { id: 'b20', label: '$20 Bill', short: '$20', cents: 2000, kind: 'bill' },
+        { id: 'b10', label: '$10 Bill', short: '$10', cents: 1000, kind: 'bill' },
+        { id: 'b5', label: '$5 Bill', short: '$5', cents: 500, kind: 'bill' },
+        { id: 'b1', label: '$1 Bill', short: '$1', cents: 100, kind: 'bill' },
+        { id: 'c25', label: 'Quarter', short: '25¢', cents: 25, kind: 'coin' },
+        { id: 'c10', label: 'Dime', short: '10¢', cents: 10, kind: 'coin' },
+        { id: 'c5', label: 'Nickel', short: '5¢', cents: 5, kind: 'coin' },
+        { id: 'c1', label: 'Penny', short: '1¢', cents: 1, kind: 'coin' }
+      ];
+
+      const registerDom = {
+        stopwatchDisplay: document.getElementById('stopwatchDisplay'),
+        personalBestDisplay: document.getElementById('personalBestDisplay'),
+        orderTotalDisplay: document.getElementById('orderTotalDisplay'),
+        customerPaidDisplay: document.getElementById('customerPaidDisplay'),
+        targetChangeDisplay: document.getElementById('targetChangeDisplay'),
+        registerCoachBanner: document.getElementById('registerCoachBanner'),
+        registerCoachIcon: document.getElementById('registerCoachIcon'),
+        registerCoachText: document.getElementById('registerCoachText'),
+        newCustomerBtn: document.getElementById('newCustomerBtn'),
+        trayTotalDisplay: document.getElementById('trayTotalDisplay'),
+        undoTrayBtn: document.getElementById('undoTrayBtn'),
+        clearTrayBtn: document.getElementById('clearTrayBtn'),
+        changeTrayContainer: document.getElementById('changeTrayContainer'),
+        registerWinBanner: document.getElementById('registerWinBanner'),
+        registerWinTitle: document.getElementById('registerWinTitle'),
+        registerWinSubtitle: document.getElementById('registerWinSubtitle'),
+        nextCustomerWinBtn: document.getElementById('nextCustomerWinBtn'),
+        billsDrawerGrid: document.getElementById('billsDrawerGrid'),
+        coinsDrawerGrid: document.getElementById('coinsDrawerGrid')
+      };
+
+      const registerState = {
+        totalCents: 1362,
+        paidCents: 2000,
+        targetChangeCents: 638,
+        trayItems: [],
+        startedAt: null,
+        elapsedMs: 0,
+        timerInterval: null,
+        completed: false,
+        personalBestMs: loadPersonalBest()
+      };
+
+      function loadPersonalBest() {
+        try {
+          const val = localStorage.getItem(PB_STORAGE_KEY);
+          return val ? parseInt(val, 10) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function savePersonalBest(ms) {
+        try {
+          localStorage.setItem(PB_STORAGE_KEY, String(ms));
+        } catch (err) {
+          console.error('Could not save personal best:', err);
+        }
+      }
+
+      function formatCents(cents) {
+        return `$${(cents / 100).toFixed(2)}`;
+      }
+
+      function formatSeconds(ms) {
+        return `${(ms / 1000).toFixed(1)}s`;
+      }
+
+      function startRegisterTimerIfNeeded() {
+        if (registerState.startedAt !== null || registerState.completed) return;
+        registerState.startedAt = performance.now();
+        registerState.timerInterval = setInterval(() => {
+          registerState.elapsedMs = Math.round(performance.now() - registerState.startedAt);
+          registerDom.stopwatchDisplay.textContent = formatSeconds(registerState.elapsedMs);
+        }, 100);
+      }
+
+      function stopRegisterTimer() {
+        clearInterval(registerState.timerInterval);
+        registerState.timerInterval = null;
+      }
+
+      function setRegisterCoach(type, htmlMessage) {
+        registerDom.registerCoachBanner.classList.remove('animate-shake');
+        void registerDom.registerCoachBanner.offsetWidth;
+
+        if (type === 'warn') {
+          registerDom.registerCoachBanner.className =
+            'rounded-2xl bg-amberstar/15 border border-amberstar/60 px-4 py-3 flex items-center justify-between gap-3 transition-all animate-shake';
+          registerDom.registerCoachIcon.textContent = '⚠️';
+        } else if (type === 'success') {
+          registerDom.registerCoachBanner.className =
+            'rounded-2xl bg-mint/15 border border-mint/60 px-4 py-3 flex items-center justify-between gap-3 transition-all';
+          registerDom.registerCoachIcon.textContent = '✅';
+        } else {
+          registerDom.registerCoachBanner.className =
+            'rounded-2xl bg-panel border border-cyanpulse/30 px-4 py-3 flex items-center justify-between gap-3 transition-all';
+          registerDom.registerCoachIcon.textContent = '💡';
+        }
+        registerDom.registerCoachText.innerHTML = htmlMessage;
+      }
+
+      function countInTray(denomId) {
+        return registerState.trayItems.filter((item) => item.id === denomId).length;
+      }
+
+      function getTrayTotalCents() {
+        return registerState.trayItems.reduce((sum, item) => sum + item.cents, 0);
+      }
+
+      function checkConsolidationRule(denom) {
+        const pennies = countInTray('c1');
+        const nickels = countInTray('c5');
+        const dimes = countInTray('c10');
+        const quarters = countInTray('c25');
+        const ones = countInTray('b1');
+        const fives = countInTray('b5');
+        const tens = countInTray('b10');
+
+        if (denom.id === 'c1' && pennies >= 4) {
+          return '<strong>5 pennies = 1 Nickel!</strong> Put back the 4 pennies and tap the <strong>5¢ Nickel</strong> instead.';
+        }
+        if (denom.id === 'c5' && nickels >= 1) {
+          return '<strong>2 nickels = 1 Dime!</strong> Remove the 5¢ Nickel and tap a <strong>10¢ Dime</strong> instead.';
+        }
+        if (denom.id === 'c10' && dimes >= 2 && nickels >= 1) {
+          return '<strong>2 dimes + 1 nickel = 25¢ Quarter!</strong> Consolidate into a single <strong>25¢ Quarter</strong>.';
+        }
+        if (denom.id === 'c5' && dimes >= 2) {
+          return '<strong>2 dimes + 1 nickel = 25¢ Quarter!</strong> Swap those two dimes for a <strong>25¢ Quarter</strong> instead.';
+        }
+        if (denom.id === 'c10' && dimes >= 2) {
+          return '<strong>30¢ is cleaner as 1 Quarter + 1 Nickel!</strong> Swap 2 dimes for a <strong>25¢ Quarter</strong> + <strong>5¢ Nickel</strong>.';
+        }
+        if (denom.id === 'c25' && quarters >= 3) {
+          return '<strong>4 quarters = $1.00!</strong> Put back the 3 quarters and tap a <strong>$1 Bill</strong> instead.';
+        }
+        if (denom.id === 'b1' && ones >= 4) {
+          return '<strong>5 × $1 bills = $5!</strong> Put back the $1 bills and tap a <strong>$5 Bill</strong> instead.';
+        }
+        if (denom.id === 'b5' && fives >= 1) {
+          return '<strong>2 × $5 bills = $10!</strong> Swap the $5 bill for a <strong>$10 Bill</strong> instead.';
+        }
+        if (denom.id === 'b10' && tens >= 1) {
+          return '<strong>2 × $10 bills = $20!</strong> Swap the $10 bill for a <strong>$20 Bill</strong> instead.';
+        }
+        return null;
+      }
+
+      function handleDrawerTap(denom) {
+        if (registerState.completed) return;
+
+        startRegisterTimerIfNeeded();
+
+        const currentTotal = getTrayTotalCents();
+        if (currentTotal + denom.cents > registerState.targetChangeCents) {
+          setRegisterCoach(
+            'warn',
+            `Adding <strong>${denom.short}</strong> makes <strong>${formatCents(
+              currentTotal + denom.cents
+            )}</strong>, which goes over the <strong>${formatCents(registerState.targetChangeCents)}</strong> change due!`
+          );
+          return;
+        }
+
+        const ruleViolation = checkConsolidationRule(denom);
+        if (ruleViolation) {
+          setRegisterCoach('warn', ruleViolation);
+          return;
+        }
+
+        registerState.trayItems.push(denom);
+        const newTotal = getTrayTotalCents();
+        const remainingDue = registerState.targetChangeCents - newTotal;
+
+        renderRegisterTray();
+
+        if (newTotal === registerState.targetChangeCents) {
+          completeRegisterRun();
+        } else {
+          setRegisterCoach(
+            'info',
+            `Added <strong>${denom.short}</strong>. Tray: <strong>${formatCents(
+              newTotal
+            )}</strong> — <strong>${formatCents(remainingDue)}</strong> remaining.`
+          );
+        }
+      }
+
+      function completeRegisterRun() {
+        registerState.completed = true;
+        stopRegisterTimer();
+
+        const finalMs = registerState.elapsedMs;
+        let pbNote = '';
+
+        if (registerState.personalBestMs === null || finalMs < registerState.personalBestMs) {
+          registerState.personalBestMs = finalMs;
+          savePersonalBest(finalMs);
+          registerDom.personalBestDisplay.textContent = formatSeconds(finalMs);
+          pbNote = '🏆 New Personal Best!';
+        } else {
+          pbNote = `Personal Best to beat: ${formatSeconds(registerState.personalBestMs)}`;
+        }
+
+        setRegisterCoach(
+          'success',
+          `<strong>Exact change (${formatCents(registerState.targetChangeCents)}) counted in ${formatSeconds(
+            finalMs
+          )}!</strong> ${pbNote}`
+        );
+
+        registerDom.registerWinTitle.textContent = `Exact Change Counted in ${formatSeconds(finalMs)}!`;
+        registerDom.registerWinSubtitle.textContent = `${pbNote} • Clean till consolidation verified.`;
+        registerDom.registerWinBanner.classList.remove('hidden');
+      }
+
+      function renderRegisterDrawer() {
+        registerDom.billsDrawerGrid.innerHTML = '';
+        registerDom.coinsDrawerGrid.innerHTML = '';
+
+        DENOMINATIONS.forEach((denom) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (denom.kind === 'bill') {
+            btn.className =
+              'rounded-2xl bg-gradient-to-b from-mint/15 to-abyss hover:from-mint/25 border-2 border-mint/40 hover:border-mint p-3 text-center transition active:scale-95 flex flex-col items-center justify-center gap-0.5 shadow-md';
+            btn.innerHTML = `
+              <span class="font-mono text-lg sm:text-xl font-extrabold text-mint">${denom.short}</span>
+              <span class="text-[10px] font-bold uppercase text-sky-200/75">${denom.label}</span>
+            `;
+            btn.addEventListener('click', () => handleDrawerTap(denom));
+            registerDom.billsDrawerGrid.appendChild(btn);
+          } else {
+            btn.className =
+              'rounded-2xl bg-gradient-to-b from-cyanpulse/15 to-abyss hover:from-cyanpulse/25 border-2 border-cyanpulse/35 hover:border-cyanpulse p-2.5 text-center transition active:scale-95 flex flex-col items-center justify-center gap-1 shadow-md';
+            btn.innerHTML = `
+              <span class="w-10 h-10 rounded-full bg-panel border-2 border-cyanpulse/60 flex items-center justify-center font-mono text-xs font-extrabold text-cyanpulse">
+                ${denom.short}
+              </span>
+              <span class="text-[10px] font-bold uppercase text-sky-200/75">${denom.label}</span>
+            `;
+            btn.addEventListener('click', () => handleDrawerTap(denom));
+            registerDom.coinsDrawerGrid.appendChild(btn);
+          }
+        });
+      }
+
+      function renderRegisterTray() {
+        const total = getTrayTotalCents();
+        registerDom.trayTotalDisplay.textContent = formatCents(total);
+        registerDom.trayTotalDisplay.className =
+          total === registerState.targetChangeCents
+            ? 'font-mono text-xl font-extrabold text-mint'
+            : 'font-mono text-xl font-extrabold text-white';
+
+        registerDom.changeTrayContainer.innerHTML = '';
+
+        if (registerState.trayItems.length === 0) {
+          registerDom.changeTrayContainer.innerHTML =
+            '<span class="text-xs text-sky-200/45 font-medium">Tray is empty — tap denominations from the register drawer below.</span>';
+          return;
+        }
+
+        registerState.trayItems.forEach((item, index) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.title = 'Tap to return to drawer';
+          chip.className =
+            item.kind === 'bill'
+              ? 'rounded-xl bg-mint/20 hover:bg-ember/25 border border-mint/60 hover:border-ember px-3 py-1.5 font-mono text-xs font-extrabold text-mint hover:text-ember transition active:scale-95 flex items-center gap-1'
+              : 'rounded-full bg-cyanpulse/20 hover:bg-ember/25 border border-cyanpulse/60 hover:border-ember px-3 py-1.5 font-mono text-xs font-extrabold text-cyanpulse hover:text-ember transition active:scale-95 flex items-center gap-1';
+
+          chip.innerHTML = `<span>${item.short}</span><span class="text-[10px] opacity-70">✕</span>`;
+
+          chip.addEventListener('click', () => {
+            if (registerState.completed) return;
+            registerState.trayItems.splice(index, 1);
+            renderRegisterTray();
+            const updated = getTrayTotalCents();
+            const rem = registerState.targetChangeCents - updated;
+            setRegisterCoach(
+              'info',
+              `Returned <strong>${item.short}</strong> to drawer. <strong>${formatCents(rem)}</strong> remaining.`
+            );
+          });
+
+          registerDom.changeTrayContainer.appendChild(chip);
+        });
+      }
+
+      function generateNewCustomerOrder(useInitialSample = false) {
+        stopRegisterTimer();
+        registerState.trayItems = [];
+        registerState.startedAt = null;
+        registerState.elapsedMs = 0;
+        registerState.completed = false;
+        registerDom.stopwatchDisplay.textContent = '00.0s';
+        registerDom.registerWinBanner.classList.add('hidden');
+
+        if (useInitialSample) {
+          registerState.totalCents = 1362;
+          registerState.paidCents = 2000;
+        } else {
+          const billsOffered = [500, 1000, 2000, 5000];
+          const paid = billsOffered[Math.floor(Math.random() * billsOffered.length)];
+          const minPrice = Math.max(115, paid - 1895);
+          const maxPrice = paid - 12;
+          const total = Math.floor(Math.random() * (maxPrice - minPrice + 1)) + minPrice;
+          registerState.totalCents = total;
+          registerState.paidCents = paid;
+        }
+
+        registerState.targetChangeCents = registerState.paidCents - registerState.totalCents;
+
+        registerDom.orderTotalDisplay.textContent = formatCents(registerState.totalCents);
+        registerDom.customerPaidDisplay.textContent = formatCents(registerState.paidCents);
+        registerDom.targetChangeDisplay.textContent = formatCents(registerState.targetChangeCents);
+
+        if (registerState.personalBestMs !== null) {
+          registerDom.personalBestDisplay.textContent = formatSeconds(registerState.personalBestMs);
+        }
+
+        setRegisterCoach(
+          'info',
+          `Timer starts on first tap! Build <strong class="text-cyanpulse font-mono">${formatCents(
+            registerState.targetChangeCents
+          )}</strong> in clean change.`
+        );
+
+        renderRegisterTray();
+      }
+
+      registerDom.undoTrayBtn.addEventListener('click', () => {
+        if (registerState.completed || registerState.trayItems.length === 0) return;
+        const removed = registerState.trayItems.pop();
+        renderRegisterTray();
+        const rem = registerState.targetChangeCents - getTrayTotalCents();
+        setRegisterCoach('info', `Undid <strong>${removed.short}</strong>. <strong>${formatCents(rem)}</strong> remaining.`);
+      });
+
+      registerDom.clearTrayBtn.addEventListener('click', () => {
+        if (registerState.completed) return;
+        registerState.trayItems = [];
+        renderRegisterTray();
+        setRegisterCoach(
+          'info',
+          `Tray cleared. Count back <strong class="text-cyanpulse font-mono">${formatCents(
+            registerState.targetChangeCents
+          )}</strong>.`
+        );
+      });
+
+      registerDom.newCustomerBtn.addEventListener('click', () => generateNewCustomerOrder(false));
+      registerDom.nextCustomerWinBtn.addEventListener('click', () => generateNewCustomerOrder(false));
+
+      // =========================================================================
+      // INITIALIZATION
+      // =========================================================================
+      renderChuteBitCards();
+      updateBinaryBreakdown();
+      drawChuteScene();
+
+      renderRegisterDrawer();
+      generateNewCustomerOrder(true);
+    })();
+  </script>
+</body>
+</html>
