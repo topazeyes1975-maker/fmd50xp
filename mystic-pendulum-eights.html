@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystic Pendulum Eights</title>
+    <style>
+        body {
+            background-color: #0c0c0e;
+            color: #e3d9c6;
+            font-family: 'Georgia', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+            margin-bottom: 2px;
+            max-width: 720px;
+        }
+
+        h1 { margin: 0; font-size: 1.4rem; }
+        header > p { margin: 2px 0 5px 0; font-size: 0.85rem; color: #a59b84; }
+
+        details.rules {
+            text-align: left;
+            font-size: 0.82rem;
+            color: #c8beaa;
+            background: rgba(212, 175, 55, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 6px;
+        }
+
+        details.rules summary {
+            cursor: pointer;
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            gap: 8px;
+        }
+
+        .hand-label {
+            font-size: 0.8rem;
+            color: #baa473;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .play-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+            margin: 5px 0;
+        }
+
+        .wheel-box {
+            width: 240px;
+            height: 240px;
+            position: relative;
+            user-select: none;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #pendulum-needle {
+            transform-origin: 100px 100px;
+            transform: rotate(0deg);
+        }
+
+        #pendulum-needle.active-spin {
+            transition: transform 2.5s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+
+        .center-button-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: radial-gradient(#222, #0a0a0c);
+            border: 2px solid #444;
+            color: #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.65rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: not-allowed;
+            z-index: 30;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+        }
+
+        .center-button-overlay.enabled {
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .center-button-overlay.enabled:active {
+            transform: translate(-50%, -50%) scale(0.9);
+            background: #d4af37;
+            color: #0c0c0e;
+        }
+
+        .card {
+            width: 60px;
+            height: 88px;
+            background-color: #fff;
+            border-radius: 5px;
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 4px;
+            box-sizing: border-box;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .card.red { color: #b71c1c; }
+        .card.black { color: #111; }
+
+        .card-back {
+            background: #1f140a;
+            background-image: radial-gradient(#d4af37 1px, transparent 0);
+            background-size: 5px 5px;
+            border: 2px solid #d4af37;
+        }
+
+        .suit-center {
+            font-size: 1.4rem;
+            align-self: center;
+        }
+
+        .hand {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+            width: 100%;
+            min-height: 108px;
+            padding: 8px;
+            background: rgba(212, 175, 55, 0.01);
+            border: 1px solid rgba(212, 175, 55, 0.05);
+            border-radius: 6px;
+            box-sizing: border-box;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .hand::-webkit-scrollbar {
+            height: 4px;
+        }
+        .hand::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .hand::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 2px;
+        }
+
+        .status-box {
+            background: #111113;
+            border: 1px solid #2d2d33;
+            padding: 10px;
+            border-radius: 5px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.95rem;
+            min-height: 70px;
+            color: #baa473;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .reset-btn {
+            background: #d4af37;
+            color: #0c0c0e;
+            border: none;
+            padding: 6px 12px;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #161619;
+            border: 2px solid #d4af37;
+            padding: 20px;
+            border-radius: 8px;
+            z-index: 100;
+            text-align: center;
+            box-shadow: 0 0 35px #000;
+        }
+
+        .suit-btn {
+            font-size: 1.6rem;
+            margin: 6px;
+            cursor: pointer;
+            background: #222;
+            border: 1px solid #d4af37;
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Mystic Pendulum Eights</h1>
+    <p>Human vs Computer Intelligence</p>
+    <details class="rules">
+        <summary>How to Play</summary>
+        <p>Match the top card's suit or value, or play an 8 to trigger the pendulum wheel. Drawing a card ends your turn.</p>
+        <ul>
+            <li><strong>YES:</strong> Eight is accepted and you pick the new suit.</li>
+            <li><strong>NO:</strong> Eight returns to your hand and match criteria stay on the previous discard.</li>
+            <li><strong>MINUS 2 / MINUS 3:</strong> Discard 2 or 3 cards from your hand back into the deck.</li>
+            <li><strong>ADD 2 / ADD 3:</strong> Opponent draws 2 or 3 penalty cards.</li>
+            <li><strong>SPIN AGAIN:</strong> Wheel spins again until a decisive verdict lands.</li>
+        </ul>
+    </details>
+</header>
+
+<div class="game-container">
+    <div class="hand-label" id="cpu-label">Computer Hand</div>
+    <div id="computer-hand" class="hand"></div>
+
+    <div class="play-area">
+        <div id="deck" class="card card-back" onclick="handleHumanDraw()"></div>
+
+        <div class="wheel-box">
+            <svg viewBox="0 0 200 200">
+                <defs>
+                    <radialGradient id="wheel-shading" cx="50%" cy="50%" r="50%">
+                        <stop offset="70%" stop-color="#17171a"/>
+                        <stop offset="100%" stop-color="#0e0e10"/>
+                    </radialGradient>
+                </defs>
+
+                <circle cx="100" cy="100" r="96" fill="url(#wheel-shading)" stroke="#d4af37" stroke-width="3"/>
+                <circle cx="100" cy="100" r="92" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3,3"/>
+
+                <text x="100" y="24" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">YES</text>
+                <text x="154" y="46" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">MINUS 2</text>
+                <text x="176" y="103" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">ADD 2</text>
+                <text x="152" y="160" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">SPIN AGAIN</text>
+                <text x="100" y="184" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">NO</text>
+                <text x="48" y="160" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">SPIN AGAIN</text>
+                <text x="24" y="103" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">ADD 3</text>
+                <text x="48" y="46" font-family="Georgia" font-size="9" fill="#baa473" font-weight="bold" text-anchor="middle">MINUS 3</text>
+
+                <circle cx="100" cy="100" r="24" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="2,2"/>
+
+                <g id="pendulum-needle">
+                    <line x1="100" y1="100" x2="100" y2="34" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/>
+                    <polygon points="100,24 95,36 105,36" fill="#d4af37"/>
+                    <circle cx="100" cy="34" r="3" fill="#0c0c0e" stroke="#d4af37" stroke-width="1"/>
+                </g>
+            </svg>
+
+            <div id="center-spin-btn" class="center-button-overlay" onclick="handleManualSpinClick()">Spin</div>
+        </div>
+
+        <div id="discard-pile"></div>
+    </div>
+
+    <div id="status" class="status-box">
+        <div id="status-text">Initializing Vectors...</div>
+    </div>
+
+    <div class="hand-label">Your Hand</div>
+    <div id="human-hand" class="hand"></div>
+</div>
+
+<div id="suit-selector" class="modal">
+    <h3>Choose a New Astral Suit:</h3>
+    <button class="suit-btn" onclick="selectSuit('♠')">♠</button>
+    <button class="suit-btn" onclick="selectSuit('♥')" style="color:#b71c1c;">♥</button>
+    <button class="suit-btn" onclick="selectSuit('♦')" style="color:#b71c1c;">♦</button>
+    <button class="suit-btn" onclick="selectSuit('♣')">♣</button>
+</div>
+
+<script>
+    const suits = ['♠', '♥', '♦', '♣'];
+    const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    let deck = [];
+    let humanHand = [];
+    let computerHand = [];
+    let discardPile = [];
+    let currentSuit = '';
+    let currentValue = '';
+    let currentNeedleAngle = 0;
+
+    let isHumanTurn = true;
+    let pendingEightCard = null;
+    let cardOwner = null;
+    let spinUnlocked = false;
+    let isSpinning = false;
+    let isAiProcessing = false;
+    let gameOver = false;
+
+    const pieSlices = [
+        { name: 'Yes', angle: 0 },
+        { name: 'Minus 2', angle: 45 },
+        { name: 'Add 2', angle: 90 },
+        { name: 'Spin Again', angle: 135 },
+        { name: 'No', angle: 180 },
+        { name: 'Spin Again', angle: 225 },
+        { name: 'Add 3', angle: 270 },
+        { name: 'Minus 3', angle: 315 }
+    ];
+
+    function createDeck() {
+        deck = [];
+        for (let suit of suits) {
+            for (let value of values) {
+                deck.push({ suit, value });
+            }
+        }
+    }
+
+    function shuffleArray(arr) {
+        for (let run = 0; run < 5; run++) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+    }
+
+    function refillDeckIfEmpty() {
+        if (deck.length > 0 || discardPile.length <= 1) return;
+        const topCard = discardPile.pop();
+        deck = discardPile.splice(0, discardPile.length);
+        discardPile.push(topCard);
+        shuffleArray(deck);
+    }
+
+    function initGame() {
+        isHumanTurn = true;
+        pendingEightCard = null;
+        cardOwner = null;
+        spinUnlocked = false;
+        isSpinning = false;
+        isAiProcessing = false;
+        gameOver = false;
+        currentNeedleAngle = 0;
+
+        document.getElementById('suit-selector').style.display = 'none';
+        const existingBtn = document.getElementById('restart-btn');
+        if (existingBtn) existingBtn.remove();
+
+        humanHand = [];
+        computerHand = [];
+        discardPile = [];
+        deck = [];
+
+        createDeck();
+        shuffleArray(deck);
+
+        for (let i = 0; i < 5; i++) {
+            humanHand.push(deck.pop());
+            computerHand.push(deck.pop());
+        }
+
+        let baseCard = deck.pop();
+        while (baseCard && baseCard.value === '8') {
+            deck.unshift(baseCard);
+            baseCard = deck.pop();
+        }
+
+        discardPile.push(baseCard);
+        currentSuit = baseCard.suit;
+        currentValue = baseCard.value;
+
+        const needle = document.getElementById('pendulum-needle');
+        needle.classList.remove('active-spin');
+        needle.style.transform = 'rotate(0deg)';
+
+        updateUI();
+        printStatus(`Match Started! Your turn. Play ${currentValue}${currentSuit} or an 8.`);
+    }
+
+    function updateUI() {
+        const hDiv = document.getElementById('human-hand');
+        hDiv.innerHTML = '';
+        humanHand.forEach((card, idx) => {
+            const el = createCardView(card);
+            el.onclick = () => handleHumanCardClick(idx);
+            hDiv.appendChild(el);
+        });
+
+        const cDiv = document.getElementById('computer-hand');
+        cDiv.innerHTML = '';
+        computerHand.forEach(() => {
+            const el = document.createElement('div');
+            el.className = 'card card-back';
+            cDiv.appendChild(el);
+        });
+        document.getElementById('cpu-label').innerText = `Computer Hand (${computerHand.length} cards)`;
+
+        const discardDiv = document.getElementById('discard-pile');
+        discardDiv.innerHTML = '';
+        const top = pendingEightCard ? pendingEightCard : discardPile[discardPile.length - 1];
+        if (top) {
+            const topEl = createCardView(top);
+            if (top.value === '8' || pendingEightCard) topEl.style.boxShadow = '0 0 10px #d4af37';
+            discardDiv.appendChild(topEl);
+        }
+
+        const btn = document.getElementById('center-spin-btn');
+        if (spinUnlocked && !isSpinning && !gameOver) {
+            btn.classList.add('enabled');
+            btn.innerText = cardOwner === 'computer' ? 'AI' : 'Spin';
+        } else {
+            btn.classList.remove('enabled');
+            btn.innerText = isSpinning ? '...' : 'Spin';
+        }
+    }
+
+    function createCardView(card) {
+        const div = document.createElement('div');
+        const isRed = card.suit === '♥' || card.suit === '♦';
+        div.className = `card ${isRed ? 'red' : 'black'}`;
+        div.innerHTML = `
+            <div>${card.value}</div>
+            <div class="suit-center">${card.suit}</div>
+            <div style="transform: rotate(180deg);">${card.value}</div>
+        `;
+        return div;
+    }
+
+    function handleHumanCardClick(idx) {
+        if (gameOver || !isHumanTurn || spinUnlocked || isSpinning || isAiProcessing) return;
+
+        const card = humanHand[idx];
+        const matchByValue = card.value === currentValue;
+        const matchBySuit = card.suit === currentSuit;
+        const isEight = card.value === '8';
+
+        if (isEight) {
+            cardOwner = 'human';
+            pendingEightCard = humanHand.splice(idx, 1)[0];
+            spinUnlocked = true;
+            updateUI();
+            printStatus('You played an 8! Tap the center SPIN button.');
+        } else if (matchByValue || matchBySuit) {
+            humanHand.splice(idx, 1);
+            discardPile.push(card);
+            currentSuit = card.suit;
+            currentValue = card.value;
+
+            if (checkEndConditions()) return;
+
+            isHumanTurn = false;
+            isAiProcessing = true;
+            updateUI();
+            printStatus('Computer analyzing matrix...');
+            setTimeout(executeComputerAI, 1100);
+        } else {
+            printStatus('Card must match current suit or value!');
+        }
+    }
+
+    function handleHumanDraw() {
+        if (gameOver || !isHumanTurn || spinUnlocked || isSpinning || isAiProcessing) return;
+
+        refillDeckIfEmpty();
+        if (deck.length > 0) {
+            humanHand.push(deck.pop());
+            printStatus('You drew a card. Passing turn...');
+        } else {
+            printStatus('Deck empty. Passing turn.');
+        }
+
+        isHumanTurn = false;
+        isAiProcessing = true;
+        updateUI();
+        setTimeout(executeComputerAI, 1100);
+    }
+
+    function executeComputerAI() {
+        if (gameOver || checkEndConditions()) {
+            isAiProcessing = false;
+            return;
+        }
+
+        // 1. Prefer matching suit/value cards first (same as classic Crazy Eights)
+        for (let i = 0; i < computerHand.length; i++) {
+            const card = computerHand[i];
+            if (card.value !== '8' && (card.value === currentValue || card.suit === currentSuit)) {
+                computerHand.splice(i, 1);
+                discardPile.push(card);
+                currentSuit = card.suit;
+                currentValue = card.value;
+                printStatus(`Computer played ${card.value}${card.suit}.`);
+                updateUI();
+
+                if (checkEndConditions()) {
+                    isAiProcessing = false;
+                    return;
+                }
+                isHumanTurn = true;
+                isAiProcessing = false;
+                updateUI();
+                return;
+            }
+        }
+
+        // 2. Otherwise play an 8 and spin the pendulum wheel
+        const eightIdx = computerHand.findIndex(c => c.value === '8');
+        if (eightIdx !== -1) {
+            cardOwner = 'computer';
+            pendingEightCard = computerHand.splice(eightIdx, 1)[0];
+            spinUnlocked = true;
+            printStatus('Computer played an 8! Spinning the pendulum wheel...');
+            updateUI();
+            setTimeout(() => triggerPendulumSpin('computer'), 750);
+            return;
+        }
+
+        // 3. Otherwise draw one card and pass turn
+        refillDeckIfEmpty();
+        if (deck.length > 0) {
+            computerHand.push(deck.pop());
+            printStatus('Computer drew a card. Your turn!');
+        } else {
+            printStatus('Deck empty. Computer passed. Your turn!');
+        }
+
+        isHumanTurn = true;
+        isAiProcessing = false;
+        updateUI();
+    }
+
+    function handleManualSpinClick() {
+        if (gameOver || !spinUnlocked || isSpinning || cardOwner !== 'human') return;
+        triggerPendulumSpin('human');
+    }
+
+    function triggerPendulumSpin(owner) {
+        if (gameOver || isSpinning) return;
+        spinUnlocked = false;
+        isSpinning = true;
+        updateUI();
+
+        const slice = pieSlices[Math.floor(Math.random() * pieSlices.length)];
+        const jitter = Math.floor(Math.random() * 21) - 10;
+        const targetAngle = (slice.angle + jitter + 360) % 360;
+        const extraTurns = 4 * 360;
+        const currentMod = ((currentNeedleAngle % 360) + 360) % 360;
+        let delta = targetAngle - currentMod;
+        if (delta < 0) delta += 360;
+
+        currentNeedleAngle += extraTurns + delta;
+
+        const needle = document.getElementById('pendulum-needle');
+        needle.classList.add('active-spin');
+        needle.style.transform = `rotate(${currentNeedleAngle}deg)`;
+
+        setTimeout(() => {
+            isSpinning = false;
+            executePendulumRule(slice.name, owner);
+        }, 2600);
+    }
+
+    function executePendulumRule(outcome, owner) {
+        const activeHand = owner === 'human' ? humanHand : computerHand;
+        const waitingHand = owner === 'human' ? computerHand : humanHand;
+        const activeEight = pendingEightCard;
+
+        if (outcome === 'Spin Again') {
+            printStatus(`Landed on SPIN AGAIN! Spinning again for ${owner === 'human' ? 'you' : 'Computer'}...`);
+            spinUnlocked = true;
+            updateUI();
+            if (owner === 'computer') {
+                setTimeout(() => triggerPendulumSpin('computer'), 850);
+            }
+            return;
+        }
+
+        pendingEightCard = null;
+
+        switch (outcome) {
+            case 'Yes': {
+                if (activeEight) {
+                    discardPile.push(activeEight);
+                    currentValue = '8';
+                    currentSuit = activeEight.suit;
+                }
+                updateUI();
+                if (checkEndConditions()) return;
+
+                printStatus(`Result: YES! ${owner === 'human' ? 'Choose a new suit.' : 'Computer choosing suit...'}`);
+                if (owner === 'human') {
+                    document.getElementById('suit-selector').style.display = 'block';
+                } else {
+                    setTimeout(() => {
+                        currentSuit = suits[Math.floor(Math.random() * suits.length)];
+                        printStatus(`Computer chose ${currentSuit}. Your turn!`);
+                        isHumanTurn = true;
+                        isAiProcessing = false;
+                        updateUI();
+                    }, 900);
+                }
+                break;
+            }
+
+            case 'No': {
+                if (activeEight) activeHand.push(activeEight);
+                if (discardPile.length > 0) {
+                    const lastCard = discardPile[discardPile.length - 1];
+                    currentValue = lastCard.value;
+                    currentSuit = lastCard.suit;
+                }
+                printStatus(`Result: NO! The 8 returns to ${owner === 'human' ? 'your hand' : 'Computer'}.`);
+                finalizeTurnOrderPostSpin(owner);
+                break;
+            }
+
+            case 'Minus 2':
+            case 'Minus 3': {
+                const countMin = outcome === 'Minus 2' ? 2 : 3;
+                if (activeEight) {
+                    discardPile.push(activeEight);
+                    currentValue = '8';
+                    currentSuit = activeEight.suit;
+                }
+                let removed = 0;
+                for (let i = 0; i < countMin && activeHand.length > 0; i++) {
+                    deck.push(activeHand.pop());
+                    removed++;
+                }
+                printStatus(`Result: ${outcome}! Removed ${removed} card(s) from ${owner === 'human' ? 'your hand' : 'Computer'}.`);
+                updateUI();
+                if (checkEndConditions()) return;
+                finalizeTurnOrderPostSpin(owner);
+                break;
+            }
+
+            case 'Add 2':
+            case 'Add 3': {
+                const countAdd = outcome === 'Add 2' ? 2 : 3;
+                if (activeEight) {
+                    discardPile.push(activeEight);
+                    currentValue = '8';
+                    currentSuit = activeEight.suit;
+                }
+                for (let i = 0; i < countAdd; i++) {
+                    refillDeckIfEmpty();
+                    if (deck.length > 0) waitingHand.push(deck.pop());
+                }
+                printStatus(`Result: ${outcome}! Penalty ${countAdd} card(s) added to opponent.`);
+                updateUI();
+                if (checkEndConditions()) return;
+                finalizeTurnOrderPostSpin(owner);
+                break;
+            }
+        }
+    }
+
+    function finalizeTurnOrderPostSpin(owner) {
+        cardOwner = null;
+        if (owner === 'human') {
+            isHumanTurn = false;
+            isAiProcessing = true;
+            updateUI();
+            setTimeout(executeComputerAI, 1100);
+        } else {
+            isHumanTurn = true;
+            isAiProcessing = false;
+            updateUI();
+            printStatus(`Your turn! Match ${currentValue}${currentSuit}.`);
+        }
+    }
+
+    function selectSuit(suit) {
+        currentSuit = suit;
+        document.getElementById('suit-selector').style.display = 'none';
+        cardOwner = null;
+        isHumanTurn = false;
+        isAiProcessing = true;
+        updateUI();
+        printStatus(`Suit set to ${suit}. Computer processing...`);
+        setTimeout(executeComputerAI, 1100);
+    }
+
+    function checkEndConditions() {
+        if (humanHand.length === 0) {
+            gameOver = true;
+            updateUI();
+            printStatus('VICTORY SECURED! You cleared your hand.');
+            showResetButton();
+            return true;
+        }
+        if (computerHand.length === 0) {
+            gameOver = true;
+            updateUI();
+            printStatus('DEFEAT. Computer cleared its hand first.');
+            showResetButton();
+            return true;
+        }
+        return false;
+    }
+
+    function showResetButton() {
+        spinUnlocked = false;
+        isAiProcessing = false;
+        isSpinning = false;
+        const box = document.getElementById('status');
+        const oldBtn = document.getElementById('restart-btn');
+        if (oldBtn) oldBtn.remove();
+
+        const btn = document.createElement('button');
+        btn.id = 'restart-btn';
+        btn.className = 'reset-btn';
+        btn.innerText = 'Reset Matrix';
+        btn.onclick = initGame;
+        box.appendChild(btn);
+    }
+
+    function printStatus(msg) {
+        document.getElementById('status-text').innerText = msg;
+    }
+
+    initGame();
+</script>
+
+</body>
+</html>
